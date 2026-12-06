@@ -1368,10 +1368,10 @@ window.DroiteGraduee = (function(){
     };
   }
 
-  // Exercice "milieu d'un segment" : trois points M, N, P d'abscisses
-  // entières de même parité (pour garantir des milieux entiers) sont
-  // placés sur la droite ; l'élève doit calculer l'abscisse du milieu de
-  // chacun des trois segments qu'ils déterminent deux à deux.
+  // Exercice "milieu d'un segment" : trois points d'abscisses entières de
+  // même parité (pour garantir des milieux entiers, donc sur une
+  // graduation) sont placés sur la droite ; l'élève place deux milieux,
+  // lit l'abscisse de l'un, et calcule le troisième.
   function genererMilieu(){
     const cfg = genererConfigGraduation();
     const parite = choixAleatoire([0,1]);
@@ -1386,18 +1386,53 @@ window.DroiteGraduee = (function(){
       points[lettres[i]] = xMonde;
       pointsMonde.push(xMonde);
     });
-    const paires = [ [0,1], [1,2], [0,2] ];
-    const etapes = melanger(paires).map(function(paire, i){
+    // Trois segments : pour le 1er, l'élève PLACE le milieu puis lit son
+    // abscisse ; pour le 2e, il place le milieu ; pour le 3e, il calcule
+    // l'abscisse du milieu sans le placer (moyenne des abscisses).
+    // Un milieu qui tomberait sur O ou U (abscisse 0 ou 1) est gardé pour
+    // la question de calcul : placé, son nom se superposerait à O ou U.
+    const surRepere = function(p){ const m = (abscisses[p[0]] + abscisses[p[1]])/2; return m === 0 || m === 1; };
+    const paires = melanger([ [0,1], [1,2], [0,2] ]).sort(function(p, q){ return surRepere(p) - surRepere(q); });
+    const nomsMilieux = tirerLettres(6).filter(function(l){ return lettres.indexOf(l) === -1; }).slice(0, 2);
+    const etapes = [];
+    function indiceMilieu(nomA, nomB, a, b){
+      return "Le milieu d'un segment est à égale distance de ses deux extrémités. Son abscisse est la MOYENNE des abscisses des extrémités : (abscisse de " + nomA + " + abscisse de " + nomB + ") ÷ 2. Ici : (" + a + " + " + b + ") ÷ 2 = " + ((a+b)/2) + ".";
+    }
+    paires.forEach(function(paire, k){
       const nomA = lettres[paire[0]], nomB = lettres[paire[1]];
       const a = abscisses[paire[0]], b = abscisses[paire[1]];
-      return {
-        type:"lecture",
-        titre:"Étape " + (i+1) + " — Milieu de [" + nomA + nomB + "]",
-        consigne:"Quelle est l'abscisse du milieu du segment [" + nomA + nomB + "] ?",
-        indice:"L'abscisse du milieu d'un segment est la MOYENNE des abscisses de ses extrémités : (abscisse de " + nomA + " + abscisse de " + nomB + ") ÷ 2. Ici : (" + a + " + " + b + ") ÷ 2.",
-        reponseAttendue: (a+b)/2
-      };
+      const m = (a+b)/2;
+      if(k < 2){
+        const nomM = nomsMilieux[k];
+        const xM = mondeDepuisAbscisse(cfg, m);
+        etapes.push({
+          type:"construction",
+          titre:"Placer le milieu " + nomM + " de [" + nomA + nomB + "]",
+          consigne:"Place le point " + nomM + ", milieu du segment [" + nomA + nomB + "].",
+          indice: indiceMilieu(nomA, nomB, a, b) + " Touche ensuite la droite à cet endroit.",
+          verifier: verifierPlacementAbscisse(xM, 0, cfg.uniteMonde),
+          cible: { x: xM, nom: nomM }
+        });
+        if(k === 0){
+          etapes.push({
+            type:"lecture",
+            titre:"Abscisse du milieu " + nomM,
+            consigne:"Quelle est l'abscisse du point " + nomM + ", milieu de [" + nomA + nomB + "] ?",
+            indice: indiceMilieu(nomA, nomB, a, b),
+            reponseAttendue: m
+          });
+        }
+      } else {
+        etapes.push({
+          type:"lecture",
+          titre:"Milieu de [" + nomA + nomB + "] (par le calcul)",
+          consigne:"Sans le placer, calcule l'abscisse du milieu du segment [" + nomA + nomB + "].",
+          indice: indiceMilieu(nomA, nomB, a, b),
+          reponseAttendue: m
+        });
+      }
     });
+    etapes.forEach(function(e, i){ e.titre = "Étape " + (i+1) + " — " + e.titre; });
     return {
       points: points,
       graduation: [ {label:"0", x:cfg.xOrigineMonde}, {label:"1", x:cfg.xOrigineMonde+cfg.uniteMonde} ],
