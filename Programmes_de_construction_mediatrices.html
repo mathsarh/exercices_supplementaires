@@ -52,6 +52,27 @@
 </div>
 
 <script>
+/* ---------- Repère orthonormé ----------
+   Cadre la vue GeoGebra pour qu'une unité ait la même longueur à l'écran
+   en largeur et en hauteur (sinon les cercles apparaissent ovales, par
+   exemple sur iPad en mode portrait). On garde le centre et tout le cadre
+   demandé, et on agrandit seulement le sens qui a de la place en trop.
+   La taille réelle de la zone de dessin (sans la barre d'outils) est lue
+   dans GeoGebra ; à défaut, on utilise SetAxesRatio(1,1). */
+function cadrerOrthonorme(api, xMin, xMax, yMin, yMax){
+  if(!api) return;
+  let w = 0, h = 0;
+  try{ const p = JSON.parse(api.getViewProperties(1)); w = +p.width; h = +p.height; }catch(e){}
+  if(!(w > 0 && h > 0)){
+    api.setCoordSystem(xMin, xMax, yMin, yMax);
+    try{ api.evalCommand("SetAxesRatio(1,1)"); }catch(e){}
+    return;
+  }
+  const echelle = Math.max((xMax - xMin) / w, (yMax - yMin) / h); // unités par pixel
+  const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
+  api.setCoordSystem(cx - echelle * w / 2, cx + echelle * w / 2, cy - echelle * h / 2, cy + echelle * h / 2);
+}
+
 let applet;
 let exerciceCourant = null;
 let compteurCodageMediatrices = 0; // remis à zéro à chaque nouvel exercice, incrémenté à chaque médiatrice codée
@@ -535,8 +556,7 @@ function chargerNouvelExercice() {
   applet.newConstruction();
   applet.setAxesVisible(false, false);
   applet.setGridVisible(false);
-  applet.setCoordSystem(-2, 14, -2, 10);
-  applet.evalCommand("SetAxesRatio(1,1)");
+  cadrerOrthonorme(applet, -2, 14, -2, 10);
   compteurCodageMediatrices = 0;
   document.getElementById("msg-retour").style.display = "none";
   afficherExercice(pickExercice());
@@ -557,8 +577,7 @@ function initGGB() {
       applet = api;
       applet.setAxesVisible(false, false);
       applet.setGridVisible(false);
-      applet.setCoordSystem(-2, 14, -2, 10);
-      applet.evalCommand("SetAxesRatio(1,1)");
+      cadrerOrthonorme(applet, -2, 14, -2, 10);
       applet.setErrorDialogsActive(false);
       applet.registerAddListener(name => {
         // Pas d'étiquette (minuscule) pour les segments et demi-droites (les droites gardent leur nom)
@@ -573,6 +592,14 @@ function initGGB() {
 }
 
 window.onload = initGGB;
+
+/* Si la tablette pivote, on adapte la taille de GeoGebra (l'échelle reste
+   la même dans les deux sens, donc les cercles restent ronds). */
+window.addEventListener("resize", () => {
+  const c = document.getElementById("ggb-container");
+  if (applet && c) applet.setSize(c.clientWidth, c.clientHeight);
+});
+
 </script>
 </body>
 </html>

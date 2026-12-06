@@ -320,6 +320,29 @@
 </div>
 
 <script>
+/* ---------- Repère orthonormé ----------
+   Cadre la vue GeoGebra pour qu'une unité ait la même longueur à l'écran
+   en largeur et en hauteur (sinon les cercles apparaissent ovales, par
+   exemple sur iPad en mode portrait). On garde le centre et tout le cadre
+   demandé, et on agrandit seulement le sens qui a de la place en trop.
+   La taille réelle de la zone de dessin (sans la barre d'outils) est lue
+   dans GeoGebra ; à défaut, on utilise SetAxesRatio(1,1). */
+function cadrerOrthonorme(api, xMin, xMax, yMin, yMax){
+  if(!api) return;
+  let w = 0, h = 0;
+  try{ const p = JSON.parse(api.getViewProperties(1)); w = +p.width; h = +p.height; }catch(e){}
+  if(!(w > 0 && h > 0)){
+    api.setCoordSystem(xMin, xMax, yMin, yMax);
+    try{ api.evalCommand("SetAxesRatio(1,1)"); }catch(e){}
+    return;
+  }
+  const echelle = Math.max((xMax - xMin) / w, (yMax - yMin) / h); // unités par pixel
+  const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
+  api.setCoordSystem(cx - echelle * w / 2, cx + echelle * w / 2, cy - echelle * h / 2, cy + echelle * h / 2);
+}
+
+</script>
+<script>
 (function(){
 
   const TOL = 0.15; // tolérance numérique pour toutes les comparaisons géométriques
@@ -811,7 +834,7 @@
     const a = api();
     const ex = exercices[index];
     a.reset();
-    a.setCoordSystem(ex.vue[0], ex.vue[1], ex.vue[2], ex.vue[3]);
+    cadrerOrthonorme(a, ex.vue[0], ex.vue[1], ex.vue[2], ex.vue[3]);
     a.setGridVisible(false);
     a.setAxesVisible(false, false);
     Object.keys(ex.points).forEach(function(nom){

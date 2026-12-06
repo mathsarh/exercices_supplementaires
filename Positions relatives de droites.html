@@ -223,7 +223,9 @@ function fixerRepere(a, containerId, vueCible){
   if(!a) return;
   const conteneur = document.getElementById(containerId);
   if(!conteneur) return;
-  const w = conteneur.clientWidth, h = conteneur.clientHeight;
+  let w = conteneur.clientWidth, h = conteneur.clientHeight;
+  // Taille réelle de la zone de dessin (sans la barre d'outils), si GeoGebra la donne
+  try{ const p = JSON.parse(a.getViewProperties(1)); if(+p.width > 0 && +p.height > 0){ w = +p.width; h = +p.height; } }catch(e){}
   const [xMin, xMax, yMin, yMax] = vueCible;
   const ratioEcran = w/h, ratioCadre = (xMax-xMin)/(yMax-yMin);
   let demiL = (xMax-xMin)/2, demiH = (yMax-yMin)/2;
