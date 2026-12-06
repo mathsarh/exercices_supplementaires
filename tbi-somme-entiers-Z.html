@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somme de deux entiers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classroom, cheerful, very legible from the back of the room
+   IDEA: Zigoto walking on the number line drawn on the playground (cours, p. 10)
+   PICTURE: big number line with a hopping kid, arcs for each step
+   COLOUR and TYPE: deep school blue ground band, yellow accent; blue = avance, red = recule; Fredoka + Nunito
+   LAYOUT: line on top full width, controls below in one row, explanation under */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0f1526);--panel:light-dark(#ffffff,#18213a);--ink:light-dark(#14213d,#eef2ff);--soft:light-dark(#5b6785,#a8b3d1);--line:light-dark(#d6dcea,#2c3757);--band:light-dark(#1f3a93,#14286a);--sun:#ffc93c;--pos:light-dark(#1769d1,#5ea4ff);--neg:light-dark(#d93a40,#ff6b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:14px max(3vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.05;font-weight:600;flex:1}
+.top button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700}
+.stage{background:var(--panel);margin:16px max(3vw,16px) 0;border-radius:22px;box-shadow:0 2px 0 var(--line)}
+.fig{position:relative;height:clamp(240px,38vh,380px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.legend{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:0 16px 14px;color:var(--soft);font-weight:700}
+.legend i{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+</style>
+<header class="top">
+  <h1>La somme de deux entiers sur la droite graduée</h1>
+  <button id="fs" type="button">Plein écran</button>
+</header>
+<section class="stage">
+  <div class="fig"><svg id="svg" aria-label="Droite graduée avec Zigoto qui se déplace"></svg></div>
+  <div class="legend"><span><i style="background:var(--pos)"></i>deuxième terme positif : Zigoto avance</span><span><i style="background:var(--neg)"></i>deuxième terme négatif : Zigoto recule</span></div>
+</section>
+
+<style>
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.5fr);gap:16px;margin:16px max(3vw,16px)}
+.card{background:var(--panel);border-radius:22px;padding:16px 18px;box-shadow:0 2px 0 var(--line)}
+.card h2{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--soft)}
+.num{display:flex;align-items:center;gap:10px}
+.num output{flex:1;text-align:center;font:700 clamp(44px,5vw,64px)/1 Fredoka,sans-serif}
+.rb{width:60px;height:60px;border-radius:16px;border:0;background:var(--bg);color:var(--ink);font:700 32px/1 Fredoka,sans-serif}
+.rb:active{transform:scale(.94)}
+input[type=range]{width:100%;height:36px;accent-color:var(--band)}
+.opp{margin-top:4px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--ink);font-weight:700}
+.eq{font:600 clamp(38px,4.6vw,62px)/1.1 Fredoka,sans-serif;text-align:center;margin:6px 0 14px;white-space:nowrap;overflow-x:auto}
+.eq .r{color:var(--band);background:var(--sun);border-radius:14px;padding:0 14px;color:#14213d}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts button{flex:1 1 140px;min-height:56px;border-radius:14px;border:0;font-weight:800;font-size:18px;background:var(--bg);color:var(--ink)}
+.acts .main{background:var(--band);color:#fff}
+.acts .on{background:var(--sun);color:#14213d}
+@media(max-width:900px){.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res{grid-column:1/-1}}
+@media(max-width:600px){.ctrl{grid-template-columns:minmax(0,1fr)}.rb{width:52px;height:52px}}
+</style>
+<section class="ctrl">
+  <div class="card">
+    <h2>Premier terme (point de départ)</h2>
+    <div class="num"><button class="rb" data-k="a" data-d="-1" type="button" aria-label="Diminuer le premier terme">−</button><output id="oa"></output><button class="rb" data-k="a" data-d="1" type="button" aria-label="Augmenter le premier terme">+</button></div>
+    <input id="ra" type="range" min="-12" max="12" step="1" aria-label="Premier terme">
+    <button class="opp" data-o="a" type="button">Prendre l'opposé</button>
+  </div>
+  <div class="card">
+    <h2>Deuxième terme (le déplacement)</h2>
+    <div class="num"><button class="rb" data-k="b" data-d="-1" type="button" aria-label="Diminuer le deuxième terme">−</button><output id="ob"></output><button class="rb" data-k="b" data-d="1" type="button" aria-label="Augmenter le deuxième terme">+</button></div>
+    <input id="rb" type="range" min="-12" max="12" step="1" aria-label="Deuxième terme">
+    <button class="opp" data-o="b" type="button">Prendre l'opposé</button>
+  </div>
+  <div class="card res">
+    <div class="eq" id="eq" aria-live="polite"></div>
+    <div class="acts">
+      <button id="go" class="main" type="button">Lancer</button>
+      <button id="step" type="button">Un pas</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="rnd" type="button">Au hasard</button>
+      <button id="hide" type="button">Mode défi</button>
+      <button id="show" type="button">Afficher la réponse</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.expl{margin:0 max(3vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.expl p{margin:0;font-size:clamp(17px,1.6vw,22px)}
+.expl b{font-weight:800}
+.tag{display:block;font:600 15px Fredoka,sans-serif;color:var(--soft);margin-bottom:4px}
+.p{color:var(--pos);font-weight:800}.n{color:var(--neg);font-weight:800}
+@media(max-width:700px){.expl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="expl">
+  <div class="card"><span class="tag">Le déplacement</span><p id="move"></p></div>
+  <div class="card"><span class="tag">La règle</span><p id="rule"></p></div>
+</section>
+
+<script>
+{
+const S={a:-2,b:3,k:0,busy:false,hide:false,shown:false,hop:null};
+const $=id=>document.getElementById(id);
+const svg=$('svg');
+const f=n=>n<0?'−'+(-n):''+n;
+const term=n=>n<0?'('+f(n)+')':f(n);
+const sg=n=>n<0?-1:1;
+const done=()=>S.k===Math.abs(S.b);
+const showRes=()=>done()&&(!S.hide||S.shown)||(S.hide&&S.shown);
+
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const s=S.a+S.b,R=Math.max(8,Math.abs(S.a),Math.abs(s))+1;
+  const m=Math.max(24,W*.03),u=(W-2*m)/(2*R),X=n=>m+(n+R)*u,Y=H*.64;
+  const step=u<22?(u<12?5:2):1,dir=sg(S.b),col=S.b<0?'var(--neg)':'var(--pos)';
+  let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>`;
+  o+=`<line x1="${m-12}" y1="${Y}" x2="${W-m+14}" y2="${Y}" stroke="var(--ink)" stroke-width="3"/><path d="M${W-m+22} ${Y}l-14 -8v16z" fill="var(--ink)"/>`;
+  for(let n=-R;n<=R;n++){
+    const x=X(n),z=n===0,lab=n%step===0||n===S.a||(n===s&&showRes());
+    o+=`<line x1="${x}" y1="${Y-(z?14:9)}" x2="${x}" y2="${Y+(z?14:9)}" stroke="var(--ink)" stroke-width="${z?4:2}"/>`;
+    if(lab)o+=`<text x="${x}" y="${Y+40}" text-anchor="middle" font-family="Fredoka" font-weight="${z?700:500}" font-size="${Math.min(24,Math.max(14,u*.55))}" fill="${z?'var(--ink)':'var(--soft)'}">${f(n)}</text>`;
+  }
+  const xa=X(S.a);
+  o+=`<circle cx="${xa}" cy="${Y}" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>`;
+  if(!(done()&&showRes())||Math.abs(X(s)-xa)>80)o+=`<text x="${xa}" y="${Y+66}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="var(--soft)">départ</text>`;
+  const ah=Math.min(u*.9,56);
+  for(let i=0;i<S.k;i++){
+    const p=S.a+dir*i,x1=X(p),x2=X(p+dir),cx=(x1+x2)/2;
+    o+=`<path d="M${x1} ${Y-6}Q${cx} ${Y-6-ah*1.4} ${x2-dir*3} ${Y-8}" fill="none" stroke="${col}" stroke-width="${u>18?4:3}" stroke-linecap="round" marker-end="url(#ah)"/>`;
+    if(u>26)o+=`<text x="${cx}" y="${Y-ah*.85-12}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="${col}">${i+1}</text>`;
+  }
+  if(done()&&showRes()){
+    const xs=X(s);
+    o+=`<circle cx="${xs}" cy="${Y}" r="13" fill="none" stroke="var(--sun)" stroke-width="5"/>`;
+    o+=`<rect x="${xs-34}" y="${Y+50}" width="68" height="40" rx="12" fill="var(--sun)"/><text x="${xs}" y="${Y+79}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="#14213d">${f(s)}</text>`;
+  }
+  const pos=S.hop?S.hop.x:S.a+dir*S.k,lift=S.hop?S.hop.y:0;
+  const sc=Math.min(1.25,Math.max(.6,u/40)),kx=X(pos),ky=Y-10-lift*ah*1.3;
+  o+=`<g transform="translate(${kx} ${ky}) scale(${dir*sc} ${sc})">${kid(S.hop!=null)}</g>`;
+  svg.innerHTML=o;
+}
+function kid(moving){
+  const lg=moving?'M-6 -22L-12 -2M6 -22L12 -2':'M-6 -22L-7 0M6 -22L7 0';
+  return `<ellipse cx="0" cy="2" rx="18" ry="5" fill="#000" opacity=".12"/>
+  <path d="${lg}" stroke="#14213d" stroke-width="7" stroke-linecap="round"/>
+  <rect x="-15" y="-58" width="30" height="40" rx="12" fill="#ffc93c" stroke="#14213d" stroke-width="2.5"/>
+  <path d="M-14 -48L-24 ${moving?-62:-34}M14 -48L24 ${moving?-38:-34}" stroke="#f2b58c" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="0" cy="-76" r="17" fill="#f2b58c" stroke="#14213d" stroke-width="2.5"/>
+  <path d="M-17 -80Q-12 -98 4 -94Q16 -92 17 -78Q8 -88 -17 -80z" fill="#5a3a22"/>
+  <circle cx="7" cy="-76" r="2.6" fill="#14213d"/><circle cx="-3" cy="-76" r="2.6" fill="#14213d"/>
+  <path d="M-1 -68Q4 -64 9 -68" fill="none" stroke="#14213d" stroke-width="2" stroke-linecap="round"/>`;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hop(){
+  return new Promise(res=>{
+    const d=sg(S.b),from=S.a+d*S.k,T=reduce?1:430,t0=performance.now();
+    const tick=t=>{const p=Math.min(1,(t-t0)/T);S.hop={x:from+d*p,y:Math.sin(Math.PI*p)};draw();
+      if(p<1)requestAnimationFrame(tick);else{S.hop=null;S.k++;render();res();}};
+    requestAnimationFrame(tick);
+  });
+}
+async function one(){if(S.busy||done())return;S.busy=true;await hop();S.busy=false;}
+async function all(){
+  if(S.busy)return;if(done())S.k=0;S.busy=true;render();await wait(250);
+  while(!done()&&S.busy){await hop();await wait(110);}
+  S.busy=false;
+}
+function set(k,v){S[k]=Math.max(-12,Math.min(12,v));S.k=0;S.busy=false;S.hop=null;S.shown=false;render();}
+function render(){
+  $('oa').textContent=f(S.a);$('ob').textContent=f(S.b);$('ra').value=S.a;$('rb').value=S.b;
+  const s=S.a+S.b,res=showRes();
+  $('eq').innerHTML=`<span>${f(S.a)}</span> + <span class="${S.b<0?'n':'p'}">${term(S.b)}</span> = <span class="r">${res?f(s):'?'}</span>`;
+  const n=Math.abs(S.b),pas=n>1?'pas':'pas';
+  $('move').innerHTML=S.b===0?`Zigoto se place sur <b>${f(S.a)}</b> et <b>ne bouge pas</b> : ajouter 0 ne change rien.`
+    :`Zigoto se place sur <b>${f(S.a)}</b> et <span class="${S.b<0?'n':'p'}">${S.b<0?'recule':'avance'} de ${n} ${pas}</span>${done()&&res?` : il arrive sur <b>${f(s)}</b>.`:S.k?` (${S.k} sur ${n} fait${S.k>1?'s':''}).`:'.'}`;
+  $('rule').innerHTML=res?rule(S.a,S.b):'La règle s’affichera avec la réponse.';
+  $('hide').classList.toggle('on',S.hide);$('show').style.display=S.hide?'':'none';
+  $('go').textContent=done()&&S.k>0?'Rejouer':'Lancer';
+  draw();
+}
+function rule(a,b){
+  const s=a+b,da=Math.abs(a),db=Math.abs(b);
+  if(b===0)return `0 est l’<b>élément neutre</b> de l’addition : ${f(a)} + 0 = <b>${f(a)}</b>.`;
+  if(a===0)return `0 est l’<b>élément neutre</b> de l’addition : 0 + ${term(b)} = <b>${f(b)}</b>.`;
+  if(a===-b)return `${f(a)} et ${f(b)} sont <b>opposés</b> : la somme de deux nombres opposés est égale au neutre <b>0</b>.`;
+  if(a>0&&b>0)return `<b>Deux positifs</b> : c’est la somme de deux naturels, ${da} + ${db} = <b>${s}</b>.`;
+  if(a<0&&b<0)return `<b>Deux négatifs</b> : on additionne les distances à zéro (${da} + ${db} = ${da+db}) et on donne le signe − : <b>${f(s)}</b>.`;
+  const far=da>db?a:b;
+  return `<b>Signes contraires</b> : on soustrait les distances à zéro (${Math.max(da,db)} − ${Math.min(da,db)} = ${Math.abs(s)}) et on prend le signe de <b>${f(far)}</b>, le plus éloigné de zéro : <b>${f(s)}</b>.`;
+}
+document.querySelectorAll('.rb').forEach(b=>b.addEventListener('click',()=>set(b.dataset.k,S[b.dataset.k]+ +b.dataset.d)));
+document.querySelectorAll('.opp').forEach(b=>b.addEventListener('click',()=>set(b.dataset.o,-S[b.dataset.o])));
+$('ra').addEventListener('input',e=>set('a',+e.target.value));
+$('rb').addEventListener('input',e=>set('b',+e.target.value));
+$('go').addEventListener('click',all);
+$('step').addEventListener('click',one);
+$('reset').addEventListener('click',()=>set('a',S.a));
+$('rnd').addEventListener('click',()=>{const r=()=>Math.floor(Math.random()*19)-9;let a=r(),b=r();while(b===0)b=r();S.a=a;set('b',b);});
+$('hide').addEventListener('click',()=>{S.hide=!S.hide;S.shown=false;render();});
+$('show').addEventListener('click',()=>{S.shown=true;render();});
+$('fs').addEventListener('click',()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{});}catch(e){}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();one();}if(e.key==='Enter'&&e.target===document.body){all();}});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+render();
+}
+</script>
+</body>
+</html>
