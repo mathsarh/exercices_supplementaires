@@ -806,13 +806,19 @@ window.DroiteGraduee = (function(){
   // classique (qui ignorerait le décalage/l'inversion/la dilatation).
   // ---------------------------------------------------------------------
   function abscisseMondeLaPlusProche(x){
-    const g = exercices[indexExerciceCourant].graduation;
-    if(!g || g.length < 2) return x;
-    const origine = g[0].x;
-    const unite = g[1].x - origine;
-    if(Math.abs(unite) < 1e-9) return x;
-    const k = Math.round((x - origine) / unite);
-    return origine + k*unite;
+    // On se cale sur la graduation DESSINÉE la plus proche (mêmes crans que
+    // ceux affichés à l'écran). Avant, on se calait sur l'écart entre les
+    // deux graduations de référence, ce qui était faux quand elles ne sont
+    // pas voisines (ex. « 13 » et « 17 » séparées de 4 crans) : le point ne
+    // pouvait alors pas être placé sur les graduations intermédiaires.
+    const ex = exercices[indexExerciceCourant];
+    if(!ex.graduation || ex.graduation.length < 2) return x;
+    const crans = genererGraduationsContinues(ex).map(function(g){ return g.x; })
+      .concat(ex.graduation.map(function(g){ return g.x; }));
+    if(!crans.length) return x;
+    let meilleur = crans[0];
+    crans.forEach(function(c){ if(Math.abs(c - x) < Math.abs(meilleur - x)) meilleur = c; });
+    return meilleur;
   }
 
   function magnetiserPoint(nom){
@@ -1183,7 +1189,11 @@ window.DroiteGraduee = (function(){
     const bassinC = [];
     for(let a = vOccMin-etendue; a < vOccMin; a++){ bassinC.push(a); }     // à gauche de la zone occupée (peut être négatif)
     for(let a = vOccMax+1; a <= vOccMax+etendue; a++){ bassinC.push(a); }  // à droite de la zone occupée
-    const abscC = choixAleatoire(bassinC);
+    // L'abscisse de C doit tomber SUR une graduation : quand le pas vaut 2,
+    // une abscisse de parité différente de celle des graduations tomberait
+    // entre deux graduations, et le point serait impossible à placer.
+    const bassinSurGraduation = bassinC.filter(function(a){ return ((a - vSmall) % pasAbscisse + pasAbscisse) % pasAbscisse === 0; });
+    const abscC = choixAleatoire(bassinSurGraduation.length ? bassinSurGraduation : bassinC);
     const xC = worldDepuisAbscisse(abscC);
     const nomC = choixAleatoire(LETTRES_POINTS.filter(function(l){ return !lettres.includes(l); }));
 
@@ -1411,7 +1421,26 @@ window.DroiteGraduee = (function(){
     return pool;
   }
 
-  const exercices = melanger(genererPool(TAILLE_POOL)).slice(0, NB_EXERCICES_SERIE);
+  // Composition de la série : on ne tire plus 5 exercices au hasard dans le
+  // pool (une série pouvait alors ne contenir AUCUN placement de point).
+  // Chaque série contient au moins : une lecture, un placement de point,
+  // et un exercice « opposés » ou « déterminer le repère » (qui comportent
+  // aussi un placement), puis deux exercices variés. L'ordre est mélangé.
+  function composerSerie(){
+    const fabriques = {
+      lecture: genererLectureSimple, construction: genererConstruction, repere: genererRepereMultiple,
+      determiner: genererDeterminerRepere, oppose: genererOppose, questionnaire: genererQuestionnaireVraiFaux, milieu: genererMilieu
+    };
+    const types = [
+      'lecture',
+      'construction',
+      choixAleatoire(['oppose','determiner']),
+      choixAleatoire(['repere','milieu','questionnaire']),
+      choixAleatoire(['lecture','construction','oppose','repere','milieu'])
+    ];
+    return melanger(types).map(function(t){ return fabriques[t](); });
+  }
+  const exercices = composerSerie();
 
   let indexExerciceCourant = 0;
   let indexEtapeCourante = 0;
@@ -1969,7 +1998,7 @@ window.DroiteGraduee = (function(){
     api.registerAddListener(function(nom){ magnetiserPoint(nom); });
     api.registerUpdateListener(function(nom){ magnetiserPoint(nom); });
     // Accès pour les tests automatiques (sans effet pour les élèves).
-    window.__reperage = { etape: function(){ return etapesCourantes()[indexEtapeCourante]; }, exercice: function(){ return exercices[indexExerciceCourant]; } };
+    window.__reperage = { etape: function(){ return etapesCourantes()[indexEtapeCourante]; }, exercice: function(){ return exercices[indexExerciceCourant]; }, serie: function(){ return exercices; } };
     demarrerExercice(0);
   });
 
