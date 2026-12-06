@@ -6,12 +6,12 @@
   <title>Priorités des opérations (avec division) dans ℤ</title>
   <style>
     :root {
-      --slate: #1e2a3a;
-      --paper: #f0f4ff;
+      --slate: #1d3557;
+      --paper: #f1f4f8;
       --ink: #172033;
       --muted: #64748b;
-      --indigo: #4f6ef7;
-      --indigo-dark: #3f57d9;
+      --indigo: #1d3557;
+      --indigo-dark: #1d3557;
       --success: #16a34a;
       --success-soft: #ecfdf3;
       --error: #dc2626;
@@ -32,13 +32,13 @@
     }
     button, input { font: inherit; }
     button:focus-visible, input:focus-visible {
-      outline: 3px solid rgba(79, 110, 247, 0.4);
+      outline: 3px solid rgba(69, 123, 157, 0.4);
       outline-offset: 3px;
     }
     .app-shell {
       min-height: 100%;
       background:
-        radial-gradient(circle at 8% 4%, rgba(79, 110, 247, 0.16), transparent 25rem),
+        radial-gradient(circle at 8% 4%, rgba(69, 123, 157, 0.16), transparent 25rem),
         linear-gradient(180deg, var(--slate) 0 17rem, var(--paper) 17rem 100%);
     }
     .main-width { width: min(100% - 2rem, 900px); margin-inline: auto; }
@@ -79,16 +79,16 @@
       display: grid; place-items: center;
       width: var(--score-size); height: var(--score-size);
       flex: none;
-      border: 5px solid #dfe5ff;
+      border: 5px solid #d5e6ee;
       border-radius: 50%;
       color: var(--indigo-dark);
-      background: #f8f9ff;
+      background: #f6fafc;
       font-family: "Courier New", monospace;
       font-weight: 700;
     }
     .score-label { margin: 0 0 0.45rem; font-weight: 700; }
-    .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #e5eaf6; }
-    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f6ef7, #7890ff); transition: width 350ms ease; }
+    .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #e2e6ec; }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1d3557, #457b9d); transition: width 350ms ease; }
     .score-detail { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
 
     .section-block { margin-top: 2.4rem; }
@@ -132,7 +132,7 @@
       overflow-x: auto;
       white-space: nowrap;
       border-radius: 10px;
-      background: #f4f6fd;
+      background: #f1f4f8;
       font-family: "Courier New", monospace;
       font-weight: 700;
       font-size: 1.02rem;
@@ -144,7 +144,7 @@
       padding: 0.4rem 0.6rem;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #eef1fc;
+      background: #e8f1f5;
       color: var(--indigo-dark);
       font-family: "Courier New", monospace;
       font-weight: 800;
@@ -152,8 +152,8 @@
       line-height: 1;
       cursor: pointer;
     }
-    .symbol-button:hover { background: #e0e5fb; }
-    .symbol-button:active { background: #d3d9f7; }
+    .symbol-button:hover { background: #d5e6ee; }
+    .symbol-button:active { background: #c6dde7; }
 
     .steps-panel { display: grid; gap: 0.7rem; }
     .step-row { display: grid; grid-template-columns: 1.7rem 1fr; align-items: start; gap: 0.6rem; }
@@ -163,7 +163,7 @@
       margin-top: 0.15rem;
       border-radius: 50%;
       color: var(--indigo-dark);
-      background: #e7ebff;
+      background: #e3eef4;
       font-weight: 800;
       font-size: 0.85rem;
     }
@@ -179,7 +179,7 @@
       font-weight: 700;
       color: var(--ink);
     }
-    .line-input:disabled { background: #f4f6fd; opacity: 0.86; }
+    .line-input:disabled { background: #f1f4f8; opacity: 0.86; }
     .step-status {
       display: none; flex: none;
       width: 1.55rem; height: 1.55rem;
@@ -210,7 +210,7 @@
       font-weight: 650;
       cursor: pointer;
     }
-    .add-step-button:hover { background: #eef1fc; }
+    .add-step-button:hover { background: #e8f1f5; }
     .add-step-button[hidden] { display: none; }
     .step-row.is-free-step .step-number { background: #fff4d9; color: #8a5a00; }
 
@@ -268,6 +268,25 @@
       *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
     }
   </style>
+<style id="charte-commune">
+/* ===== Charte commune des exercices en ligne (ARH) =====
+   Bleu foncé #1d3557 · bleu #457b9d · bleu clair #a8dadc · fond #f1f4f8
+   Habillage seulement : couleurs, police, en-tête, cadres. */
+:root{--charte-bf:#1d3557;--charte-b:#457b9d;--charte-bc:#a8dadc;--charte-fond:#f1f4f8;--charte-ligne:#e2e6ec}
+html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;background:var(--charte-fond)}
+h1,h2,h3,h4,.hero-title,.section-title,.rule-heading,.completion-title,.modal-title{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important}
+.app-shell{background:var(--charte-fond)!important}
+.hero{background:var(--charte-bf)!important;padding:14px 0 16px!important;color:#fff}
+.hero-title{font-size:1.35rem!important;font-weight:700!important;line-height:1.25!important}
+.hero-subtitle{font-size:.9rem!important;margin-top:.35rem!important;line-height:1.45!important;opacity:.9}
+.hero .restart-button,.hero button{margin-top:.7rem!important}
+.rule-panel,.rule-box,.intro-card{margin-top:1rem!important}
+.rule-panel,.score-panel,.rule-box,.intro-card,.exercise-card,.completion-panel{border-radius:10px!important;border:1px solid var(--charte-ligne)!important;box-shadow:none!important}
+.section-number{background:var(--charte-bf)!important;border-radius:8px!important}
+.section-title{color:var(--charte-b)!important}
+.hero button,.hero .restart-button,.hero-actions button{background:#a8dadc!important;color:#1d3557!important;border:0!important;font-weight:700!important;border-radius:8px!important}
+.score-panel{margin-top:1rem!important}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -275,7 +294,7 @@
       <div class="main-width">
         <h1 class="hero-title">Priorités des opérations dans ℤ</h1>
         <p class="hero-subtitle">Parenthèses, crochets, multiplications, divisions, additions et soustractions : calcule chaque expression étape par étape en respectant l'ordre des opérations.</p>
-        <button id="new-exercises-button" class="restart-button" type="button" style="margin-top:1.2rem;background:#4f6ef7;color:white;border:0;">Nouveaux exercices</button>
+        <button id="new-exercises-button" class="restart-button" type="button" style="margin-top:1.2rem;background:#1d3557;color:white;border:0;">Nouveaux exercices</button>
       </div>
     </header>
     <main class="main-width content">

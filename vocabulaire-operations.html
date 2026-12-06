@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
   <style>
     :root {
-      --slate: #1e2a3a;
-      --surface: #f0f4ff;
-      --indigo: #4f6ef7;
+      --slate: #1d3557;
+      --surface: #f1f4f8;
+      --indigo: #1d3557;
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
@@ -44,15 +44,15 @@
       width: 100%;
       min-height: 100%;
       background:
-        radial-gradient(circle at 10% 0%, rgba(79, 110, 247, .23), transparent 28rem),
+        radial-gradient(circle at 10% 0%, rgba(69, 123, 157, .23), transparent 28rem),
         radial-gradient(circle at 90% 16%, rgba(34, 197, 94, .11), transparent 24rem),
         var(--slate);
     }
 
     .paper-zone {
       background:
-        linear-gradient(rgba(79, 110, 247, .035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(79, 110, 247, .035) 1px, transparent 1px),
+        linear-gradient(rgba(69, 123, 157, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(69, 123, 157, .035) 1px, transparent 1px),
         var(--surface);
       background-size: 28px 28px;
     }
@@ -124,7 +124,7 @@
     .answer-control:focus {
       outline: none;
       border-color: var(--indigo);
-      box-shadow: 0 0 0 4px rgba(79, 110, 247, .15);
+      box-shadow: 0 0 0 4px rgba(69, 123, 157, .15);
     }
 
     .answer-control:disabled {
@@ -345,7 +345,26 @@
       }
     }
   </style>
- </head>
+ <style id="charte-commune">
+/* ===== Charte commune des exercices en ligne (ARH) =====
+   Bleu foncé #1d3557 · bleu #457b9d · bleu clair #a8dadc · fond #f1f4f8
+   Habillage seulement : couleurs, police, en-tête, cadres. */
+:root{--charte-bf:#1d3557;--charte-b:#457b9d;--charte-bc:#a8dadc;--charte-fond:#f1f4f8;--charte-ligne:#e2e6ec}
+html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;background:var(--charte-fond)}
+h1,h2,h3,h4,.hero-title,.section-title,.rule-heading,.completion-title,.modal-title{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important}
+.app-shell{background:var(--charte-fond)!important}
+.hero{background:var(--charte-bf)!important;padding:14px 0 16px!important;color:#fff}
+.hero-title{font-size:1.35rem!important;font-weight:700!important;line-height:1.25!important}
+.hero-subtitle{font-size:.9rem!important;margin-top:.35rem!important;line-height:1.45!important;opacity:.9}
+.hero .restart-button,.hero button{margin-top:.7rem!important}
+.rule-panel,.rule-box,.intro-card{margin-top:1rem!important}
+.rule-panel,.score-panel,.rule-box,.intro-card,.exercise-card,.completion-panel{border-radius:10px!important;border:1px solid var(--charte-ligne)!important;box-shadow:none!important}
+.section-number{background:var(--charte-bf)!important;border-radius:8px!important}
+.section-title{color:var(--charte-b)!important}
+.hero button,.hero .restart-button,.hero-actions button{background:#a8dadc!important;color:#1d3557!important;border:0!important;font-weight:700!important;border-radius:8px!important}
+.score-panel{margin-top:1rem!important}
+</style>
+</head>
  <body>
   <div class="app-shell">
    <header class="canva-header w-full px-5 py-10 sm:px-8 sm:py-14">

@@ -6,12 +6,12 @@
   <title>Propriétés de l'addition</title>
   <style>
     :root {
-      --slate: #1e2a3a;
-      --paper: #f0f4ff;
+      --slate: #1d3557;
+      --paper: #f1f4f8;
       --ink: #172033;
       --muted: #64748b;
-      --indigo: #4f6ef7;
-      --indigo-dark: #3f57d9;
+      --indigo: #1d3557;
+      --indigo-dark: #1d3557;
       --success: #22c55e;
       --error: #ef4444;
       --amber: #f59e0b;
@@ -26,13 +26,13 @@
     }
     button, select, input { font: inherit; }
     button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
-      outline: 3px solid rgba(79, 110, 247, 0.4);
+      outline: 3px solid rgba(69, 123, 157, 0.4);
       outline-offset: 3px;
     }
     .app-shell {
       min-height: 100%;
       background:
-        radial-gradient(circle at 8% 4%, rgba(79, 110, 247, 0.14), transparent 24rem),
+        radial-gradient(circle at 8% 4%, rgba(69, 123, 157, 0.14), transparent 24rem),
         linear-gradient(180deg, var(--slate) 0 15rem, var(--paper) 15rem 100%);
     }
     .main-width { width: min(100% - 2rem, 840px); margin-inline: auto; }
@@ -57,8 +57,8 @@
     .score-line { font-size: 0.88rem; color: var(--muted); }
     .score-line strong { display: block; font-weight: 800; font-size: 1.5rem; color: var(--indigo); }
     .score-label { margin: 0 0 0.45rem; font-weight: 700; }
-    .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #e5eaf6; }
-    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f6ef7, #7890ff); transition: width 350ms ease; }
+    .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #e2e6ec; }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1d3557, #457b9d); transition: width 350ms ease; }
 
     .section-block { margin-top: 2.4rem; }
     .section-heading { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
@@ -100,7 +100,7 @@
       font-size: 1.05rem;
       font-weight: 700;
       color: #192238;
-      background: #f4f6fd;
+      background: #f1f4f8;
       padding: 0.7rem 0.9rem;
       border-radius: 10px;
       margin: 0 0 0.9rem;
@@ -163,7 +163,7 @@
       font-weight: 700;
       text-align: center;
     }
-    .numeric-input.is-disabled { background: #f4f6fd; opacity: 0.85; }
+    .numeric-input.is-disabled { background: #f1f4f8; opacity: 0.85; }
 
     .blank-steps { display: grid; gap: 0.55rem; margin-bottom: 0.9rem; }
     .blank-line {
@@ -188,7 +188,7 @@
       font-size: 0.95rem;
       text-align: center;
     }
-    .blank-input.is-disabled { background: #f4f6fd; opacity: 0.85; }
+    .blank-input.is-disabled { background: #f1f4f8; opacity: 0.85; }
 
     .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
     .feedback { margin: 0; font-size: 0.9rem; font-weight: 650; flex: 1; min-width: 200px; }
@@ -262,6 +262,25 @@
       }
     }
   </style>
+<style id="charte-commune">
+/* ===== Charte commune des exercices en ligne (ARH) =====
+   Bleu foncé #1d3557 · bleu #457b9d · bleu clair #a8dadc · fond #f1f4f8
+   Habillage seulement : couleurs, police, en-tête, cadres. */
+:root{--charte-bf:#1d3557;--charte-b:#457b9d;--charte-bc:#a8dadc;--charte-fond:#f1f4f8;--charte-ligne:#e2e6ec}
+html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;background:var(--charte-fond)}
+h1,h2,h3,h4,.hero-title,.section-title,.rule-heading,.completion-title,.modal-title{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important}
+.app-shell{background:var(--charte-fond)!important}
+.hero{background:var(--charte-bf)!important;padding:14px 0 16px!important;color:#fff}
+.hero-title{font-size:1.35rem!important;font-weight:700!important;line-height:1.25!important}
+.hero-subtitle{font-size:.9rem!important;margin-top:.35rem!important;line-height:1.45!important;opacity:.9}
+.hero .restart-button,.hero button{margin-top:.7rem!important}
+.rule-panel,.rule-box,.intro-card{margin-top:1rem!important}
+.rule-panel,.score-panel,.rule-box,.intro-card,.exercise-card,.completion-panel{border-radius:10px!important;border:1px solid var(--charte-ligne)!important;box-shadow:none!important}
+.section-number{background:var(--charte-bf)!important;border-radius:8px!important}
+.section-title{color:var(--charte-b)!important}
+.hero button,.hero .restart-button,.hero-actions button{background:#a8dadc!important;color:#1d3557!important;border:0!important;font-weight:700!important;border-radius:8px!important}
+.score-panel{margin-top:1rem!important}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -269,7 +288,7 @@
       <div class="main-width">
         <h1 class="hero-title">Propriétés de l'addition des nombres naturels</h1>
         <p class="hero-subtitle">Commutativité, associativité et élément neutre : identifie les propriétés utilisées, choisis la méthode de calcul la plus rapide, puis calcule en t'appuyant sur ces propriétés.</p>
-        <button id="new-exercises-button" class="restart-button" type="button" style="margin-top:1.2rem;background:#4f6ef7;color:white;border:0;">Nouveaux exercices</button>
+        <button id="new-exercises-button" class="restart-button" type="button" style="margin-top:1.2rem;background:#1d3557;color:white;border:0;">Nouveaux exercices</button>
       </div>
     </header>
     <main class="main-width content">

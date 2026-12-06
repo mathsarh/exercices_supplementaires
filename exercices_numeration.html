@@ -9,11 +9,11 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #1E2A3A;
+      --bg:        #1d3557;
       --surface:   #FFFFFF;
-      --surface2:  #F0F4FF;
-      --accent:    #4F6EF7;
-      --accent-dk: #3A56D4;
+      --surface2:  #f1f4f8;
+      --accent:    #1d3557;
+      --accent-dk: #1d3557;
       --success:   #22C55E;
       --error:     #EF4444;
       --warning:   #F59E0B;
@@ -62,8 +62,8 @@
       padding: 0 24px;
     }
     #score-bar .score-pill {
-      background: rgba(79,110,247,0.18);
-      border: 1px solid rgba(79,110,247,0.35);
+      background: rgba(69, 123, 157,0.18);
+      border: 1px solid rgba(69, 123, 157,0.35);
       border-radius: 999px;
       padding: 6px 18px;
       font-size: 1rem;
@@ -80,7 +80,7 @@
     }
     #score-bar .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #4F6EF7, #22C55E);
+      background: linear-gradient(90deg, #1d3557, #22C55E);
       border-radius: 999px;
       transition: width 0.4s ease;
       width: 0%;
@@ -104,8 +104,8 @@
       color: rgba(255,255,255,0.35);
     }
     .section-pill {
-      background: rgba(79,110,247,0.15);
-      border: 1px solid rgba(79,110,247,0.3);
+      background: rgba(69, 123, 157,0.15);
+      border: 1px solid rgba(69, 123, 157,0.3);
       border-radius: 6px;
       padding: 2px 10px;
       font-size: 0.75rem;
@@ -264,7 +264,7 @@
       align-items: center;
       gap: 8px;
       transition: background 0.2s, transform 0.15s;
-      box-shadow: 0 4px 16px rgba(79,110,247,0.35);
+      box-shadow: 0 4px 16px rgba(69, 123, 157,0.35);
     }
     #refresh-btn:hover { background: var(--accent-dk); transform: translateY(-2px); }
 
@@ -281,6 +281,34 @@
       #footer { flex-direction: column; align-items: flex-start; }
     }
   </style>
+<style id="charte-commune">
+/* ===== Charte commune des exercices en ligne (ARH) =====
+   Bleu foncé #1d3557 · bleu #457b9d · bleu clair #a8dadc · fond #f1f4f8
+   Habillage seulement : couleurs, police, en-tête, cadres. */
+:root{--charte-bf:#1d3557;--charte-b:#457b9d;--charte-bc:#a8dadc;--charte-fond:#f1f4f8;--charte-ligne:#e2e6ec}
+html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;background:var(--charte-fond)}
+h1,h2,h3,h4,.hero-title,.section-title,.rule-heading,.completion-title,.modal-title{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important}
+.app-shell{background:var(--charte-fond)!important}
+.hero{background:var(--charte-bf)!important;padding:14px 0 16px!important;color:#fff}
+.hero-title{font-size:1.35rem!important;font-weight:700!important;line-height:1.25!important}
+.hero-subtitle{font-size:.9rem!important;margin-top:.35rem!important;line-height:1.45!important;opacity:.9}
+.hero .restart-button,.hero button{margin-top:.7rem!important}
+.rule-panel,.rule-box,.intro-card{margin-top:1rem!important}
+.rule-panel,.score-panel,.rule-box,.intro-card,.exercise-card,.completion-panel{border-radius:10px!important;border:1px solid var(--charte-ligne)!important;box-shadow:none!important}
+.section-number{background:var(--charte-bf)!important;border-radius:8px!important}
+.section-title{color:var(--charte-b)!important}
+.hero button,.hero .restart-button,.hero-actions button{background:#a8dadc!important;color:#1d3557!important;border:0!important;font-weight:700!important;border-radius:8px!important}
+.score-panel{margin-top:1rem!important}
+/* Adaptation de cette page (fond clair) */
+header{background:#1d3557!important;border:0!important;padding:14px 24px!important;text-align:left!important}
+header h1{font-size:1.35rem!important;font-weight:700!important;letter-spacing:0!important}
+header p{color:rgba(255,255,255,.85)!important}
+#score-bar .score-pill{background:#fff!important;border-color:#e2e6ec!important;color:#1d3557!important}
+#score-bar .progress-wrap{background:#e2e6ec!important}
+.section-label{color:#457b9d!important}.section-pill{color:#1d3557!important}.section-line{background:#e2e6ec!important}
+#footer .score-display{color:#1d3557!important;font-family:inherit!important}#footer .score-display span{color:#64748b!important}
+#refresh-btn{border-radius:8px!important;font-family:inherit!important}
+</style>
 </head>
 <body>
 

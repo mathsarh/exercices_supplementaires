@@ -21,7 +21,7 @@
   [hidden]{ display:none !important; }
 
   #bandeau{ height:64px; background: var(--bleu-fonce); color:#fff; display:flex; align-items:center; justify-content:space-between; padding: 0 24px; }
-  #bandeau button{ cursor:pointer; }
+  #bandeau button:not([class]){ cursor:pointer; }
   #conteneur-principal{ height: calc(100vh - 64px); display:flex; }
   .panneau-consigne{ width:400px; background:#fff; padding:24px; display:flex; flex-direction:column; gap:16px; border-right:1px solid var(--gris-clair); overflow-y:auto; }
   .etapes-box{ background: #f8fafc; border: 1px solid var(--gris-clair); border-radius: 8px; padding: 14px; }
@@ -45,6 +45,13 @@
     .panneau-consigne{ width:100%; border-right:none; }
     .panneau-ggb{ height:70vh; }
   }
+</style>
+<style id="charte-commune">
+/* ===== Charte commune des exercices en ligne (ARH) ===== */
+html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bandeau{font-weight:700}
+#bandeau button:not([class]){background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:inherit}
+#bandeau button:not([class]):hover{background:rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
