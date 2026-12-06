@@ -17,7 +17,7 @@
     --gris-clair: #e2e6ec;
   }
   *{ box-sizing: border-box; }
-  html, body{ margin:0; padding:0; height:100%; font-family: sans-serif; background: var(--fond); }
+  html, body{ margin:0; padding:0; height:100%; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--fond); }
   [hidden]{ display:none !important; }
 
   #bandeau{ height:64px; background: var(--bleu-fonce); color:#fff; display:flex; align-items:center; justify-content:space-between; padding: 0 24px; }
@@ -52,6 +52,8 @@ html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #bandeau{font-weight:700}
 #bandeau button:not([class]){background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:inherit}
 #bandeau button:not([class]):hover{background:rgba(255,255,255,.25)}
+button,input,select,textarea{font-family:inherit}
+code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
 </head>
 <body>
@@ -155,17 +157,20 @@ $('verif').onclick=()=>{
   else if(tries>=3)$('sol').hidden=false;
 };
 function solFn(){
+  if(!g)return;
   const e=ser[i],ref=e.t>180?360-e.t:e.t;g.setCoords('P_2',...pos(e.th,ref));onP2();res[i]='sol';
   fb('sol',`Voici la solution : l'angle P₁ŜP₂ mesure ${e.t}°.${e.t>180?` Pour un angle rentrant, construis l'angle saillant de ${ref}° (360° − ${e.t}°).`:''}`);finish();
 }
 $('sol').onclick=solFn;
 $('tip').onclick=()=>{
+  if(!g)return; // GeoGebra pas encore chargé
   const t=ser[i].t,ref=360-t,x=t-180;
   g.setVisible('pr',true);
   $('hint').innerHTML=`<b>Astuce</b> pour un angle rentrant de ${t}° :<br>• ${t}° = 180° + ${x}° : prolonge [SP₁ de l'autre côté de S (trait en pointillés), puis construis ${x}° à partir de cette prolongation.<br>• ${t}° = 360° − ${ref}° : construis l'angle de ${ref}°, l'angle rentrant est la grande partie marquée en bleu.`;
   $('hint').hidden=false;
 };
 $('next').onclick=()=>{
+  if(!g)return;
   if(i<N-1){i++;start();return}
   const c=k=>res.filter(r=>r==k).length;
   $('cons').innerHTML=`Bilan : <b>${c('ok1')}/${N}</b> angles réussis du premier coup, ${c('ok')} après une correction, ${c('sol')} avec la solution.`;

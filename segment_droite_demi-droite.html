@@ -277,6 +277,8 @@ html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #bandeau{font-weight:700}
 #bandeau button:not([class]){background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:inherit}
 #bandeau button:not([class]):hover{background:rgba(255,255,255,.25)}
+button,input,select,textarea{font-family:inherit}
+code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
 </head>
 <body>
@@ -839,6 +841,7 @@ function cadrerOrthonorme(api, xMin, xMax, yMin, yMax){
   // ---------------------------------------------------------------------
   function construireConstructionInitiale(index){
     const a = api();
+    if(!a){ afficherRetour(false, "GeoGebra est encore en train de se charger : patiente un instant puis réessaie."); return; }
     const ex = exercices[index];
     a.reset();
     cadrerOrthonorme(a, ex.vue[0], ex.vue[1], ex.vue[2], ex.vue[3]);

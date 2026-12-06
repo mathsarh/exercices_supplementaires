@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La distributivité de la multiplication</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --slate: #1d3557;
@@ -24,7 +21,7 @@
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: var(--ink);
   }
   button, select, input { font: inherit; }
@@ -40,7 +37,7 @@
   }
   .main-width { width: min(100% - 2rem, 780px); margin-inline: auto; }
   .hero { padding: 2.6rem 0 2rem; color: white; }
-  .hero-title { margin: 0; font-family: "Syne", sans-serif; letter-spacing: -0.02em; font-weight: 800; font-size: clamp(1.6rem, 4.4vw, 2.2rem); }
+  .hero-title { margin: 0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: -0.02em; font-weight: 800; font-size: clamp(1.6rem, 4.4vw, 2.2rem); }
   .hero-subtitle { max-width: 42rem; margin: 0.8rem 0 0; line-height: 1.6; opacity: 0.92; }
   .content { padding-bottom: 4rem; }
 
@@ -58,7 +55,7 @@
   }
   .score-values { min-width: 150px; }
   .score-line { font-size: 0.88rem; color: var(--muted); }
-  .score-line strong { display: block; font-family: "Syne", sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--indigo); }
+  .score-line strong { display: block; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--indigo); }
   .score-label { margin: 0 0 0.45rem; font-weight: 700; }
   .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #e2e6ec; }
   .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1d3557, #457b9d); transition: width 350ms ease; }
@@ -71,7 +68,7 @@
     padding: 1.4rem 1.5rem;
     margin-top: 1.4rem;
   }
-  .example-title { margin: 0 0 0.7rem; font-family: "Syne", sans-serif; font-weight: 800; font-size: 1.05rem; }
+  .example-title { margin: 0 0 0.7rem; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 800; font-size: 1.05rem; }
   .example-grid { display: grid; gap: 1.2rem; grid-template-columns: 1fr 1fr; }
   .example-item p { margin: 0 0 0.5rem; line-height: 1.55; font-size: 0.92rem; color: var(--muted); }
   .example-math { font-family: "Courier New", monospace; font-size: 0.95rem; line-height: 2; background: #f1f4f8; border-radius: 10px; padding: 0.7rem 0.9rem; }
@@ -96,14 +93,14 @@
   .section-heading-row { display: flex; align-items: baseline; gap: 0.9rem; }
   .section-kicker {
     margin: 0;
-    font-family: "Syne", sans-serif;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-weight: 800;
     font-size: 0.78rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--indigo-dark);
   }
-  .section-title { margin: 0.25rem 0 0; font-family: "Syne", sans-serif; font-size: 1.2rem; font-weight: 800; }
+  .section-title { margin: 0.25rem 0 0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 1.2rem; font-weight: 800; }
   .section-rule { border: none; border-top: 1px solid var(--line); margin: 0.8rem 0 1.1rem; }
   .section-instructions { margin: 0 0 1.1rem; color: var(--muted); line-height: 1.55; font-size: 0.95rem; }
 
@@ -308,6 +305,8 @@ h1,h2,h3,h4,.hero-title,.section-title,.rule-heading,.completion-title,.modal-ti
 .section-title{color:var(--charte-b)!important}
 .hero button,.hero .restart-button,.hero-actions button{background:#a8dadc!important;color:#1d3557!important;border:0!important;font-weight:700!important;border-radius:8px!important}
 .score-panel{margin-top:1rem!important}
+button,input,select,textarea{font-family:inherit}
+code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
 </head>
 <body>

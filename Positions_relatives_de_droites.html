@@ -120,6 +120,8 @@ html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #bandeau{font-weight:700}
 #bandeau button:not([class]){background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:inherit}
 #bandeau button:not([class]):hover{background:rgba(255,255,255,.25)}
+button,input,select,textarea{font-family:inherit}
+code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
 </head>
 <body>
@@ -310,6 +312,7 @@ function verifierConstructions(type) {
   const pNom = Object.keys(cfg.points)[0];
   const msg = document.getElementById(isPara ? "msg-retour-ex2" : "msg-retour-ex3");
   msg.style.display = "block";
+  if (!applet) { msg.className = "zone-retour-msg erreur"; msg.textContent = "GeoGebra est encore en train de se charger : patiente un instant puis réessaie."; return; }
 
   const droites = applet.getAllObjectNames("line").filter(d => d !== "a");
   if (droites.length === 0) {
@@ -366,7 +369,7 @@ function changerExercice(idx){
 
 function initExConstruction(numEx){
   const params = {appName: "classic", perspective: "2", width: document.getElementById(`ggb-container-ex${numEx}`).clientWidth, height: document.getElementById(`ggb-container-ex${numEx}`).clientHeight, showToolBar: true, showAlgebraInput: false, showMenuBar: false, language: "fr", appletOnLoad: function(api){ 
-    if(numEx === 2) appletEx2 = api; else appletEx3 = api; window.activeApplet = api; api.registerAddListener("onObjectAdded"); chargerSubConfig(numEx, 0); 
+    if(numEx === 2) appletEx2 = api; else appletEx3 = api; window.activeApplet = api; api.registerAddListener("onObjectAdded"); chargerSubConfig(numEx, numEx === 2 ? subTabEx2 : subTabEx3); 
   }};
   new GGBApplet(params, true).inject(`ggb-container-ex${numEx}`);
 }
@@ -376,6 +379,7 @@ function chargerSubConfig(numEx, subIdx){
   const cfg = (numEx === 2) ? subConfigsEx2[subIdx] : subConfigsEx3[subIdx];
   document.getElementById(`titre-ex${numEx}`).textContent = cfg.titre;
   document.getElementById(`consigne-ex${numEx}`).textContent = cfg.consigne;
+  if (!applet) return; // GeoGebra pas encore chargé : la figure choisie sera dessinée au chargement
   applet.newConstruction();
   
   // Suppression des axes et de la grille

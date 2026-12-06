@@ -17,7 +17,7 @@
     --gris-clair: #e2e6ec;
   }
   *{ box-sizing: border-box; }
-  html, body{ margin:0; padding:0; height:100%; font-family: sans-serif; background: var(--fond); }
+  html, body{ margin:0; padding:0; height:100%; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--fond); }
   [hidden]{ display:none !important; }
 
   #bandeau{ height:64px; background: var(--bleu-fonce); color:#fff; display:flex; align-items:center; justify-content:space-between; padding: 0 24px; }
@@ -54,6 +54,8 @@ html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #bandeau{font-weight:700}
 #bandeau button:not([class]){background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600;font-family:inherit}
 #bandeau button:not([class]):hover{background:rgba(255,255,255,.25)}
+button,input,select,textarea{font-family:inherit}
+code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
 </head>
 <body>
@@ -160,16 +162,19 @@ function verif(){
 $('verif').onclick=verif;
 $('rep').onkeydown=ev=>{if(ev.key=='Enter')verif()};
 function solFn(){
+  if(!g)return;
   const t=ser[i].t;res[i]='sol';
   fb('sol',`La mesure de l'angle P₁ŜP₂ est ${t}°.${t>180?` C'est un angle rentrant : ${t}° = 180° + ${t-180}° = 360° − ${360-t}°.`:''}`);finish();
 }
 $('sol').onclick=solFn;
 $('tip').onclick=()=>{
+  if(!g)return; // GeoGebra pas encore chargé
   g.setVisible('pr',true);
   $('hint').innerHTML="<b>Astuce</b> si l'angle est plus grand que 180° (angle rentrant) : l'équerre ne mesure pas plus de 180°.<br>• Mesure l'angle saillant (la partie non colorée), puis calcule 360° − cette mesure.<br>• Ou prolonge [SP₁ de l'autre côté de S (trait en pointillés), mesure l'angle entre cette prolongation et [SP₂, puis ajoute 180°.";
   $('hint').hidden=false;
 };
 $('next').onclick=()=>{
+  if(!g)return;
   if(i<N-1){i++;start();return}
   const c=k=>res.filter(r=>r==k).length;
   $('cons').innerHTML=`Bilan : <b>${c('ok1')}/${N}</b> angles mesurés correctement du premier coup, ${c('ok')} après une correction, ${c('sol')} avec la solution.`;
