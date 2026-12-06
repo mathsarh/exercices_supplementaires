@@ -11,7 +11,6 @@
   le mécanisme interne de communication de GeoGebra échoue silencieusement
   et l'application n'apparaîtra pas.
 -->
-<script src="https://www.geogebra.org/apps/deployggb.js"></script>
 <style>
   :root{
     --bleu-fonce: #1d3557;
@@ -492,6 +491,16 @@ html,body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
 code,kbd,samp,pre{font-family:"Courier New",monospace}
 </style>
+<style id="droite-graduee-css">
+/* Droite graduée interactive (remplace GeoGebra) */
+.dg-conteneur{display:flex;flex-direction:column;width:100%;height:100%;min-height:260px;background:#fff}
+.dg-barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #e2e6ec;background:#f8fafc;font-size:.85rem;color:#374151}
+.dg-boutons{display:flex;gap:6px;flex-wrap:wrap}
+.dg-btn{background:#fff;color:#1d3557;border:1px solid #1d3557;border-radius:6px;padding:5px 10px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit}
+.dg-btn:hover{background:#e8f1f5}
+.dg-svg{flex:1;width:100%;min-height:200px;display:block;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.dg-conteneur,.dg-conteneur *{-webkit-tap-highlight-color:transparent}
+</style>
 </head>
 <body>
 
@@ -507,7 +516,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
     <div id="indicateur-exercice"></div>
 
     <button id="btn-regenerer-figure" type="button">↻ Régénérer la figure</button>
-    <p id="note-regenerer">À utiliser si tu as effacé un point ou la droite par erreur : la figure est redessinée sans perdre ta progression.</p>
+    <p id="note-regenerer">Redessine la figure de départ (tes points sont effacés) sans perdre ta progression.</p>
 
     <ol id="liste-etapes"></ol>
 
@@ -543,14 +552,218 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
   <div id="colonne-droite">
     <div id="ggb-element"></div>
     <div id="message-erreur-chargement">
-      L'application GeoGebra n'a pas pu se charger. Vérifie ta connexion
-      internet et désactive un éventuel bloqueur de publicités pour ce site,
-      puis recharge la page.
+      La figure n'a pas pu s'afficher. Recharge la page.
     </div>
   </div>
 
 </div>
 
+<script>
+/* =====================================================================
+   Droite graduée interactive (SVG) — remplace GeoGebra sur cette page.
+   Elle reprend les quelques fonctions de GeoGebra que la page utilisait
+   (evalCommand, setCoords, getXcoord, getAllObjectNames…), si bien que
+   toute la logique des exercices (génération, vérification, correction)
+   reste inchangée. L'élève touche la droite pour placer un point, le fait
+   glisser pour le déplacer ; le point se cale sur la graduation la plus
+   proche.
+   ===================================================================== */
+window.DroiteGraduee = (function(){
+  const NS = "http://www.w3.org/2000/svg";
+  function rgb(r,g,b){ return "rgb(" + r + "," + g + "," + b + ")"; }
+
+  function creer(conteneur, options){
+    options = options || {};
+    let objets = {};            // nom -> objet
+    let ordre = [];             // ordre de création (pour le dessin)
+    let vue = [-6, 6, -2, 2];
+    const ecouteursAjout = [], ecouteursMaj = [];
+
+    // ----- Structure : barre d'aide + zone de dessin -----
+    conteneur.innerHTML = "";
+    conteneur.classList.add("dg-conteneur");
+    const barre = document.createElement("div");
+    barre.className = "dg-barre";
+    barre.innerHTML =
+      '<span class="dg-aide">👆 Touche la droite pour placer un point, fais-le glisser pour le déplacer.</span>' +
+      '<span class="dg-boutons">' +
+      '<button type="button" class="dg-btn" data-action="annuler">↶ Retirer mon dernier point</button>' +
+      '<button type="button" class="dg-btn" data-action="effacer">🗑 Effacer mes points</button>' +
+      '</span>';
+    conteneur.appendChild(barre);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "dg-svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Droite graduée");
+    conteneur.appendChild(svg);
+
+    function taille(){
+      const r = svg.getBoundingClientRect();
+      return { w: Math.max(200, r.width || conteneur.clientWidth || 800), h: Math.max(160, r.height || 300) };
+    }
+    // Échelle horizontale : toute la vue en largeur (comme GeoGebra).
+    // Échelle verticale : bornée, pour que graduations et étiquettes
+    // gardent une taille confortable quelle que soit la hauteur.
+    function echelles(){
+      const t = taille();
+      const sx = t.w / (vue[1] - vue[0]);
+      const sy = Math.min(t.h / (vue[3] - vue[2]), 60);
+      return { t: t, sx: sx, sy: sy,
+        X: function(x){ return (x - vue[0]) * sx; },
+        Y: function(y){ return t.h/2 - y * sy; },
+        xMonde: function(px){ return vue[0] + px / sx; } };
+    }
+
+    function el(nom, attrs, parent){
+      const e = document.createElementNS(NS, nom);
+      for(const k in attrs) e.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(e);
+      return e;
+    }
+
+    function estEleve(o){ return o && o.type === "point" && o.eleve; }
+
+    function dessiner(){
+      const E = echelles();
+      svg.setAttribute("viewBox", "0 0 " + E.t.w + " " + E.t.h);
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      // fond cliquable
+      el("rect", { x:0, y:0, width:E.t.w, height:E.t.h, fill:"transparent" });
+      const couches = { trait:[], texte:[], point:[] };
+      ordre.forEach(function(nom){
+        const o = objets[nom]; if(!o || o.visible === false) return;
+        if(o.type === "segment" || o.type === "vector") couches.trait.push(o);
+        else if(o.type === "text") couches.texte.push(o);
+        else if(o.type === "point") couches.point.push(o);
+      });
+      couches.trait.forEach(function(o){
+        const c = o.couleur || "#1d3557", ep = (o.epaisseur || 2) * 0.9;
+        el("line", { x1:E.X(o.x1), y1:E.Y(o.y1), x2:E.X(o.x2), y2:E.Y(o.y2), stroke:c, "stroke-width":ep, "stroke-linecap":"round" });
+        if(o.type === "vector"){
+          const dir = o.x2 >= o.x1 ? 1 : -1, xb = E.X(o.x2), yb = E.Y(o.y2);
+          el("path", { d:"M" + xb + " " + yb + " l" + (-12*dir) + " -7 l0 14 z", fill:c });
+        }
+      });
+      couches.texte.forEach(function(o){
+        const t = el("text", { x:E.X(o.x), y:E.Y(o.y) + 6, fill:o.couleur || "#374151", "font-size":16, "font-weight":600 });
+        t.textContent = o.texte;
+      });
+      couches.point.forEach(function(o){
+        const x = E.X(o.x), y = E.Y(o.y);
+        const r = o.eleve ? 7 : Math.max(4, (o.taille || 4) * 1.15 + 1);
+        const c = o.couleur || (o.eleve ? "#457b9d" : "#d64545");
+        if(o.eleve) el("circle", { cx:x, cy:y, r:18, fill:c, "fill-opacity":0.12 });
+        el("circle", { cx:x, cy:y, r:r, fill:c, stroke:"#fff", "stroke-width":1.5 });
+        if(o.etiquetteVisible !== false){
+          const lab = (o.styleEtiquette === 3 && o.legende) ? o.legende : o.nomAffiche || o.nom;
+          const t = el("text", { x:x + 9, y:y - 12, fill:c, "font-size":17, "font-weight":700 });
+          t.textContent = lab;
+        }
+      });
+    }
+
+    // ----- Interaction : placer / déplacer -----
+    let pointTire = null;
+    function pointEleveProche(px){
+      const E = echelles(); let meilleur = null, d = 22;
+      ordre.forEach(function(nom){
+        const o = objets[nom];
+        if(estEleve(o)){ const dd = Math.abs(E.X(o.x) - px); if(dd < d){ d = dd; meilleur = o; } }
+      });
+      return meilleur;
+    }
+    function nomLibre(base){
+      if(!objets[base]) return base;
+      let i = 1; while(objets[base + "_" + i]) i++; return base + "_" + i;
+    }
+    function pxDepuisEvenement(e){
+      const r = svg.getBoundingClientRect();
+      return (e.clientX - r.left) * (taille().w / r.width);
+    }
+    function limiter(x){ return Math.max(vue[0] + 0.3, Math.min(vue[1] - 0.3, x)); }
+    svg.addEventListener("pointerdown", function(e){
+      if(options.actif && !options.actif()) return;
+      const px = pxDepuisEvenement(e);
+      let o = pointEleveProche(px);
+      if(!o){
+        const nbEleve = ordre.filter(function(n){ return estEleve(objets[n]); }).length;
+        const affiche = (options.nomNouveauPoint && options.nomNouveauPoint(nbEleve)) || "P";
+        const nom = nomLibre("eleve_" + affiche);
+        o = { type:"point", nom:nom, nomAffiche:affiche, x:limiter(echelles().xMonde(px)), y:0, eleve:true };
+        objets[nom] = o; ordre.push(nom);
+        ecouteursAjout.forEach(function(f){ try{ f(nom); }catch(err){} });
+      }
+      pointTire = o;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      dessiner();
+      e.preventDefault();
+    });
+    svg.addEventListener("pointermove", function(e){
+      if(!pointTire) return;
+      pointTire.x = limiter(echelles().xMonde(pxDepuisEvenement(e)));
+      pointTire.y = 0;
+      const nom = pointTire.nom;
+      ecouteursMaj.forEach(function(f){ try{ f(nom); }catch(err){} });
+      dessiner();
+    });
+    function fin(){ pointTire = null; }
+    svg.addEventListener("pointerup", fin);
+    svg.addEventListener("pointercancel", fin);
+    barre.addEventListener("click", function(e){
+      const b = e.target.closest("[data-action]"); if(!b) return;
+      const eleves = ordre.filter(function(n){ return estEleve(objets[n]); });
+      if(b.dataset.action === "annuler" && eleves.length){ api.deleteObject(eleves[eleves.length - 1]); }
+      if(b.dataset.action === "effacer"){ eleves.forEach(function(n){ api.deleteObject(n); }); }
+    });
+    if(window.ResizeObserver){ new ResizeObserver(function(){ dessiner(); }).observe(conteneur); }
+    window.addEventListener("resize", dessiner);
+
+    // ----- Interprétation des commandes (sous-ensemble GeoGebra) -----
+    const NB = "(-?[0-9.eE+-]+)";
+    const reSeg = new RegExp("^(\\w+)=(Segment|Vector)\\(\\(" + NB + "," + NB + "\\),\\(" + NB + "," + NB + "\\)\\)$");
+    const rePt  = new RegExp("^(\\w+)=\\(" + NB + "," + NB + "\\)$");
+    const reTxt = new RegExp('^(\\w+)=Text\\("([^"]*)",\\(' + NB + "," + NB + "\\)\\)$");
+    function ajouter(o){ if(!objets[o.nom]) ordre.push(o.nom); objets[o.nom] = o; }
+
+    const api = {
+      evalCommand: function(cmd){
+        cmd = String(cmd).replace(/\s+/g, "");
+        let m;
+        if((m = cmd.match(reSeg))){ ajouter({ type: m[2] === "Vector" ? "vector" : "segment", nom:m[1], x1:+m[3], y1:+m[4], x2:+m[5], y2:+m[6] }); }
+        else if((m = cmd.match(reTxt))){ ajouter({ type:"text", nom:m[1], texte:m[2], x:+m[3], y:+m[4] }); }
+        else if((m = cmd.match(rePt))){ ajouter({ type:"point", nom:m[1], x:+m[2], y:+m[3] }); }
+        else { return false; }
+        dessiner(); return true;
+      },
+      reset: function(){ objets = {}; ordre = []; pointTire = null; dessiner(); },
+      setCoordSystem: function(a, b, c, d){ vue = [a, b, c, d]; dessiner(); },
+      setAxesVisible: function(){}, setGridVisible: function(){}, setSize: function(){ dessiner(); },
+      setFixed: function(n, v){ if(objets[n]) objets[n].fixe = !!v; },
+      setColor: function(n, r, g, b){ if(objets[n]){ objets[n].couleur = rgb(r, g, b); dessiner(); } },
+      setLineThickness: function(n, v){ if(objets[n]){ objets[n].epaisseur = v; dessiner(); } },
+      setLabelVisible: function(n, v){ if(objets[n]){ objets[n].etiquetteVisible = !!v; dessiner(); } },
+      setLabelStyle: function(n, v){ if(objets[n]){ objets[n].styleEtiquette = v; dessiner(); } },
+      setCaption: function(n, v){ if(objets[n]){ objets[n].legende = v; dessiner(); } },
+      setPointStyle: function(){},
+      setPointSize: function(n, v){ if(objets[n]){ objets[n].taille = v; dessiner(); } },
+      setVisible: function(n, v){ if(objets[n]){ objets[n].visible = !!v; dessiner(); } },
+      setCoords: function(n, x, y){ if(objets[n]){ objets[n].x = x; objets[n].y = y; dessiner(); } },
+      deleteObject: function(n){ if(objets[n]){ delete objets[n]; ordre = ordre.filter(function(k){ return k !== n; }); dessiner(); } },
+      exists: function(n){ return !!objets[n]; },
+      getObjectType: function(n){ return objets[n] ? objets[n].type : ""; },
+      getAllObjectNames: function(type){ return ordre.filter(function(n){ return !type || (objets[n] && objets[n].type === type); }); },
+      getXcoord: function(n){ return objets[n] ? objets[n].x : NaN; },
+      getYcoord: function(n){ return objets[n] ? objets[n].y : NaN; },
+      registerAddListener: function(f){ ecouteursAjout.push(f); },
+      registerUpdateListener: function(f){ ecouteursMaj.push(f); },
+      redessiner: dessiner
+    };
+    dessiner();
+    return api;
+  }
+  return { creer: creer };
+})();
+</script>
 <script>
 (function(){
 
@@ -797,7 +1010,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           indice:"Repère O et U : la distance OU correspond à une unité. " + (absc >= 0
             ? ("Compte " + absc + " unités à partir de O, dans le sens de la graduation.")
             : ("Compte " + Math.abs(absc) + " unités à partir de O, dans le sens OPPOSÉ à la graduation (puisque l'abscisse est négative).")
-          ) + " Utilise ensuite l'outil « Point » pour placer " + nom + " à cet endroit.",
+          ) + " Touche ensuite la droite à cet endroit pour placer " + nom + ".",
           verifier: verifierPlacementAbscisse(xMonde, 0, cfg.uniteMonde),
           cible: { x: xMonde, nom: nom }
         }
@@ -1418,7 +1631,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
     const etape = etapesCourantes()[indexEtapeCourante];
     const aBesoinGgb = (etape.type !== "lecture" && etape.type !== "vrai_faux");
     if(aBesoinGgb && (typeof window.ggbApplet === "undefined" || !window.ggbApplet)){
-      afficherRetour(false, "L'application GeoGebra n'est pas encore prête. Patiente un instant puis réessaie.");
+      afficherRetour(false, "La figure n'est pas encore prête. Patiente un instant puis réessaie.");
       return;
     }
     if(etape.type === "vrai_faux" && reponseVraiFauxChoisie === null){
@@ -1733,203 +1946,31 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
   // Initialisation de l'applet GeoGebra
   // ---------------------------------------------------------------------
   window.addEventListener("load", function(){
-
-    if(typeof GGBApplet === "undefined"){
-      document.getElementById("message-erreur-chargement").style.display = "block";
-      return;
-    }
-
-    const conteneurGgb = document.getElementById("ggb-element");
-
-    // Construit et injecte un nouvel applet GeoGebra dans #ggb-element, à sa
-    // taille ACTUELLE. Regroupée dans une fonction plutôt qu'un simple bloc
-    // exécuté une fois au chargement, car on doit pouvoir la rappeler plus
-    // bas pour RECRÉER l'applet à la rotation (voir plus loin pourquoi un
-    // simple setSize() ne suffit pas). apresChargement(api) est appelé une
-    // fois l'applet prêt — c'est là qu'on (re)construit la figure.
-    function creerApplet(apresChargement){
-      const parametres = {
-        appName: "classic",
-        perspective: "G",
-        width: conteneurGgb.clientWidth,
-        height: conteneurGgb.clientHeight,
-        showToolBar: true,
-        showAlgebraInput: false,
-        showMenuBar: false,
-        showResetIcon: false,
-        language: "fr",
-        country: "FR",
-        appletOnLoad: function(api){
-          window.ggbApplet = api;
-          // Magnétisme : rappelé à chaque création de point (clic avec
-          // l'outil "Point") et à chaque déplacement (glisser un point
-          // existant). Réenregistré à chaque (re)création de l'applet,
-          // puisque ce sont des écouteurs propres à CETTE instance de
-          // l'applet et qu'ils ne survivent pas à une recréation complète
-          // (contrairement à un simple a.reset()).
-          api.registerAddListener(function(nom){ magnetiserPoint(nom); });
-          api.registerUpdateListener(function(nom){ magnetiserPoint(nom); });
-          apresChargement(api);
-          // Recale la taille juste après le chargement de l'applet : la
-          // taille passée à la construction (largeur/hauteur du conteneur
-          // lues au moment de l'appel) peut être encore transitoire —
-          // police pas encore chargée, etc.
-          planifierAjustementTaille();
+    // Droite graduée interactive maison (plus de GeoGebra) : même interface
+    // de programmation, donc toute la logique des exercices est inchangée.
+    const api = DroiteGraduee.creer(document.getElementById("ggb-element"), {
+      // On ne peut placer des points que pendant une étape de construction.
+      actif: function(){
+        const etape = etapesCourantes()[indexEtapeCourante];
+        return !!etape && (etape.type === "construction" || etape.type === "construction_double") && !btnVerifier.disabled;
+      },
+      // Nom affiché à côté du point que l'élève place.
+      nomNouveauPoint: function(nbDejaPlaces){
+        const etape = etapesCourantes()[indexEtapeCourante];
+        if(!etape) return "P";
+        if(etape.type === "construction_double" && etape.cibles){
+          return (etape.cibles[nbDejaPlaces] || etape.cibles[etape.cibles.length - 1]).nom;
         }
-      };
-      const applet = new GGBApplet(parametres, true);
-      applet.inject("ggb-element");
-    }
-
-    creerApplet(function(){ demarrerExercice(0); });
-
-    // Ajustement de la taille de l'applet GeoGebra à la taille réelle de
-    // son conteneur. La disposition elle-même (empilé / paysage compact /
-    // normal) est désormais entièrement pilotée par les media queries CSS
-    // ci-dessus — voir le commentaire CSS pour l'historique : un pilotage
-    // en JS basé sur window.innerWidth/innerHeight s'est révélé peu fiable
-    // sur certains navigateurs mobiles (valeurs lues à un instant
-    // transitoire juste après une rotation), ce qui pouvait figer le
-    // conteneur sur la mauvaise disposition. Le JS n'a donc plus qu'un
-    // rôle : lire la taille — déjà correcte — du conteneur, et la
-    // transmettre à GeoGebra.
-    function ajusterTailleGgb(){
-      if(window.ggbApplet){
-        window.ggbApplet.setSize(conteneurGgb.clientWidth, conteneurGgb.clientHeight);
+        return (etape.cible && etape.cible.nom) || "P";
       }
-    }
-    function planifierAjustementTaille(){
-      ajusterTailleGgb();
-      setTimeout(ajusterTailleGgb, 60);
-      setTimeout(ajusterTailleGgb, 300);
-      setTimeout(ajusterTailleGgb, 700);
-      setTimeout(ajusterTailleGgb, 1500);
-    }
-    window.addEventListener("resize", planifierAjustementTaille);
-    window.addEventListener("orientationchange", planifierAjustementTaille);
-    if(window.visualViewport){
-      window.visualViewport.addEventListener("resize", planifierAjustementTaille);
-    }
-
-    // Filet de sécurité déterminant pour le bug "le cadre GeoGebra reste
-    // minuscule après un passage en paysage" : les listeners ci-dessus
-    // devinent des délais (60/300/700/1500 ms) après lesquels la mise en
-    // page DEVRAIT s'être stabilisée. Le ResizeObserver, lui, ne devine
-    // rien : il est notifié par le navigateur exactement quand la taille
-    // RÉELLE de la colonne droite a changé (rotation, media query qui
-    // bascule, barre d'adresse qui apparaît/disparaît, clavier virtuel...),
-    // quelle qu'en soit la cause, et redimensionne alors l'applet en
-    // conséquence — sans dépendre d'un minutage arbitraire.
-    if(window.ResizeObserver){
-      let derniereTailleObservee = "";
-      const colonneDroite = document.getElementById("colonne-droite");
-      const observateurTaille = new ResizeObserver(function(entrees){
-        const entree = entrees[0];
-        if(!entree) return;
-        const cle = Math.round(entree.contentRect.width) + "x" + Math.round(entree.contentRect.height);
-        if(cle === derniereTailleObservee) return;
-        derniereTailleObservee = cle;
-        if(window.ggbApplet){
-          window.ggbApplet.setSize(conteneurGgb.clientWidth, conteneurGgb.clientHeight);
-        }
-      });
-      observateurTaille.observe(colonneDroite);
-    }
-
-    // ---------------------------------------------------------------------
-    // Recréation complète de l'applet à la rotation.
-    //
-    // Ta capture d'écran en paysage montre que le conteneur, lui, occupe
-    // bien toute la largeur disponible — mais que GeoGebra continue à se
-    // dessiner (barre d'outils + droite graduée) tout petit dans le coin
-    // supérieur gauche, comme s'il ignorait sa nouvelle taille. Autrement
-    // dit : ggbApplet.setSize() met bien à jour la taille du CONTENEUR côté
-    // GeoGebra, mais ne force pas toujours un vrai nouveau calcul de mise
-    // en page interne (barre d'outils, vue graphique) sur tous les
-    // navigateurs — un comportement déjà signalé par d'autres utilisateurs
-    // de cette bibliothèque. Un simple redimensionnement n'y suffit donc
-    // pas de façon fiable.
-    //
-    // La solution robuste consiste à ne pas essayer de redimensionner
-    // l'applet existant, mais à le détruire et à en recréer un tout neuf,
-    // directement à la bonne taille : un GeoGebra fraîchement injecté ne
-    // peut pas être "coincé" sur une ancienne mise en page puisqu'il n'a
-    // jamais connu que la nouvelle. La figure de l'exercice en cours est
-    // ensuite redessinée (construireLigneGraduee) pour retrouver le même
-    // état qu'avant la rotation.
-    //
-    // Limite à connaître : comme pour le bouton "Régénérer la figure"
-    // existant, cette reconstruction repart des points de départ de
-    // l'exercice — un point que l'élève aurait commencé à placer
-    // lui-même sur une étape de construction, mais pas encore validé,
-    // serait donc perdu s'il tourne son téléphone à ce moment précis
-    // (sa progression globale — étapes déjà réussies, étape en cours —
-    // n'est elle jamais perdue). C'est un compromis nécessaire : sans
-    // recréer l'applet, c'est le cadre entier qui restait inutilisable.
-    //
-    // On détecte un vrai changement d'orientation via matchMedia plutôt
-    // qu'en comparant window.innerWidth/innerHeight : c'est le navigateur
-    // lui-même qui notifie le changement d'état de la media query, donc
-    // pas de risque de lire des dimensions encore transitoires juste
-    // après la rotation (la source du bug précédent).
-    // On détecte un vrai changement d'orientation via matchMedia plutôt
-    // qu'en comparant window.innerWidth/innerHeight : c'est le navigateur
-    // lui-même qui notifie le changement d'état de la media query, donc
-    // pas de risque de lire des dimensions encore transitoires juste
-    // après la rotation (la source du bug précédent).
-    const requeteOrientationPaysage = window.matchMedia("(orientation: landscape)");
-    function recreerAppletApresRotation(tentativesRestantes){
-      if(!window.ggbApplet) return; // applet initial pas encore prêt : rien à recréer
-      const etapeEnCours = indexEtapeCourante;
-      const etatsEnCours = etatEtapes;
-      // Taille du conteneur au moment précis où on construit ce nouvel
-      // applet : on la retient pour pouvoir vérifier ensuite si elle a
-      // encore bougé entretemps (voir plus bas).
-      const largeurLorsDeLaCreation = conteneurGgb.clientWidth;
-      const hauteurLorsDeLaCreation = conteneurGgb.clientHeight;
-      window.ggbApplet = null;
-      conteneurGgb.innerHTML = "";
-      creerApplet(function(){
-        // On restaure la progression (ces variables sont modifiées par
-        // creerApplet -> apresChargement uniquement si on appelait
-        // demarrerExercice ; ici on ne le fait pas, donc elles n'ont pas
-        // bougé, mais on les réaffirme par sécurité) et on redessine
-        // uniquement la figure, sans recommencer l'exercice.
-        indexEtapeCourante = etapeEnCours;
-        etatEtapes = etatsEnCours;
-        construireLigneGraduee(indexExerciceCourant);
-      });
-      // Vérification a posteriori : sur certains appareils (notamment en
-      // revenant du paysage vers le portrait sur Android), la barre
-      // d'adresse se réaffiche avec une courte animation APRÈS que la
-      // media query "orientation" a déjà basculé — le conteneur continue
-      // donc à changer de taille pendant encore quelques centaines de ms
-      // après notre premier délai. Si c'est le cas, l'applet qu'on vient
-      // de créer est déjà, lui aussi, à une taille périmée. Plutôt que de
-      // deviner un délai plus long (qui resterait un pari), on compare la
-      // taille du conteneur à celle utilisée pour la création, et on
-      // recommence si elle a changé — jusqu'à ce qu'elle soit stable.
-      if(tentativesRestantes > 0){
-        setTimeout(function(){
-          if(conteneurGgb.clientWidth !== largeurLorsDeLaCreation || conteneurGgb.clientHeight !== hauteurLorsDeLaCreation){
-            recreerAppletApresRotation(tentativesRestantes - 1);
-          }
-        }, 350);
-      }
-    }
-    function gererChangementOrientation(){
-      // Délai initial pour laisser le temps au conteneur (piloté par les
-      // media queries CSS) de finir de se redimensionner avant de créer
-      // le nouvel applet à sa taille ; la vérification a posteriori
-      // ci-dessus rattrape les cas où ce délai s'avère insuffisant.
-      setTimeout(function(){ recreerAppletApresRotation(3); }, 300);
-    }
-    if(requeteOrientationPaysage.addEventListener){
-      requeteOrientationPaysage.addEventListener("change", gererChangementOrientation);
-    } else if(requeteOrientationPaysage.addListener){
-      // Anciens navigateurs (ex. Safari < 14).
-      requeteOrientationPaysage.addListener(gererChangementOrientation);
-    }
+    });
+    window.ggbApplet = api;
+    // Magnétisme : le point se cale sur la graduation la plus proche.
+    api.registerAddListener(function(nom){ magnetiserPoint(nom); });
+    api.registerUpdateListener(function(nom){ magnetiserPoint(nom); });
+    // Accès pour les tests automatiques (sans effet pour les élèves).
+    window.__reperage = { etape: function(){ return etapesCourantes()[indexEtapeCourante]; }, exercice: function(){ return exercices[indexExerciceCourant]; } };
+    demarrerExercice(0);
   });
 
 })();
