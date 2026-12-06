@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Décimaux et fractions</title>
+<style>
+:root{--bf:#1d3557;--b:#457b9d;--bc:#a8dadc;--fond:#f1f4f8;--pan:#fff;--tx:#1f2937;--v:#2a9d5c;--vf:#e6f6ec;--r:#d64545;--rf:#fbe9e9;--g:#6b7280;--gc:#e2e6ec;--o:#e07a1f;--sel:#dbeafe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}}
+:root[data-theme="dark"]{--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--fond);color:var(--tx);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--bf);color:#fff;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header h1{margin:0 0 8px;font-size:1.1rem}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600}
+nav button.on{background:var(--bc);color:var(--bf)}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.card{background:var(--pan);border:1px solid var(--gc);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 6px;color:var(--b);font-size:1.15rem}
+p.c{margin:0 0 12px;font-size:.92rem;line-height:1.55}
+.it{border:1px solid var(--gc);border-radius:8px;padding:8px 10px;background:var(--fond);margin-bottom:8px;line-height:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.grid .it{margin-bottom:0}
+.ok{border-color:var(--v)!important;background:var(--vf)!important}
+.err{border-color:var(--r)!important;background:var(--rf)!important}
+select,input[type=text]{padding:5px 6px;border-radius:6px;border:1px solid var(--g);background:var(--pan);color:var(--tx);font-size:.95rem;max-width:100%;vertical-align:middle}
+input[type=text]{width:78px;text-align:center}
+input.w{width:110px}
+.btn{padding:9px 16px;background:var(--bf);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer;margin-right:8px;margin-top:8px}
+.btn.s{background:transparent;color:var(--bf);border:1px solid var(--bf)}
+@media (prefers-color-scheme:dark){.btn.s{color:var(--bc);border-color:var(--bc)}}
+.msg{display:none;margin-top:10px;padding:10px;border-radius:8px;font-size:.9rem;line-height:1.4}
+.msg.succes{display:block;background:var(--vf);color:var(--v);border:1px solid var(--v)}
+.msg.erreur{display:block;background:var(--rf);color:var(--r);border:1px solid var(--r)}
+.ex{display:none;font-size:.85rem;color:var(--g);margin-top:4px;line-height:1.6}
+.show .ex{display:block}
+.mem{background:var(--pan);border-left:4px solid var(--b);padding:8px 12px;font-size:.88rem;margin-bottom:12px;border-radius:4px;line-height:1.7}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.fr>span{padding:0 3px;text-align:center}
+.fi{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:3px;margin:0 3px}
+.fi input{width:58px;padding:3px}
+.fi .bar{width:62px;border-top:2px solid currentColor}
+.num{font-weight:700;font-size:1.02rem}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.chip{border:1px solid var(--gc);background:var(--pan);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;min-width:52px;font-size:1rem;line-height:1.2;display:inline-flex;align-items:center;justify-content:center}
+.chip.on{background:var(--sel);border-color:var(--b);outline:2px solid var(--b)}
+.chip.used{opacity:.3;pointer-events:none}
+.zone{min-height:48px;border:1px dashed var(--b);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--pan)}
+.zone .sep{font-weight:700;color:var(--b)}
+.small{font-size:.8rem;padding:4px 10px;margin:0 0 0 6px}
+.svgw svg{width:100%;height:auto;display:block;color:var(--tx);max-width:760px}
+.svgw.click svg{cursor:crosshair}
+table.t{border-collapse:collapse;width:100%}
+table.t td,table.t th{border:1px solid var(--gc);padding:6px;text-align:center;font-size:.92rem}
+table.t th{background:var(--bf);color:#fff}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1 id="h1"></h1><nav id="nav"></nav></header>
+<main id="main"><div class="mem" id="mem"></div></main>
+<script>
+/* ===== Kit commun : outils numériques + moteur d'exercices ===== */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const R6=x=>Math.round(x*1e6)/1e6;
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-9;
+/* affichage d'un décimal : virgule et vrai signe moins */
+function fmt(x){x=R6(x);if(Object.is(x,-0))x=0;let s=String(x);if(/e/.test(s))s=x.toFixed(9).replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',').replace('-','−')}
+/* fraction normalisée (dénominateur positif) */
+function norm(n,d){if(d<0){n=-n;d=-d}return [n,d]}
+function irr(n,d){[n,d]=norm(n,d);const g=gcd(n,d);return [n/g,d/g]}
+const t=n=>String(n).replace('-','−');
+/* F(n,d) : fraction affichée, signe devant ; Fr(n,d) : termes bruts (signes tels quels) */
+function F(n,d){[n,d]=norm(n,d);return (n<0?'−':'')+`<span class="fr"><span>${Math.abs(n)}</span><span>${d}</span></span>`}
+function Fr(n,d){const p=x=>x<0?`(${t(x)})`:x;return `<span class="fr"><span>${t(n)}</span><span>${t(d)}</span></span>`}
+/* fraction ou entier si d=1 */
+function FQ(n,d){[n,d]=irr(n,d);return d===1?t(n):F(n,d)}
+/* est-ce que n/d a un développement décimal limité ? */
+function limited(n,d){[n,d]=irr(n,d);while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1}
+/* lecture d'une réponse : entier, décimal (virgule ou point) ou fraction a/b */
+function parseAns(s){
+ if(s==null)return null;s=String(s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+ if(s==='')return null;
+ let m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+ if(m){const n=+m[1],d=+m[2];if(d===0)return null;return {v:n/d,n,d,frac:true}}
+ m=s.match(/^[+-]?\d+([.,]\d+)?$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ m=s.match(/^[+-]?[.,]\d+$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ return null}
+const val=s=>{const a=parseAns(s);return a?a.v:NaN};
+/* widget fraction : <span class="fi"> deux champs empilés */
+function FI(cls=''){return `<span class="fi ${cls}"><input type="text" class="fn" autocomplete="off"><span class="bar"></span><input type="text" class="fd" autocomplete="off"></span>`}
+function readFI(el){const n=el.querySelector('.fn').value.trim().replace(/[−]/g,'-'),d=el.querySelector('.fd').value.trim().replace(/[−]/g,'-');
+ if(!/^[+-]?\d+$/.test(n)||!/^[+-]?\d+$/.test(d))return null;return {n:+n,d:+d}}
+const inp=(cls='',w='')=>`<input type="text" class="${cls}" ${w?`style="width:${w}px"`:''} autocomplete="off">`;
+
+/* ===== Moteur de page ===== */
+const EXOS=[];
+function exo(cfg){EXOS.push(cfg)}
+function buildPage(P){
+ document.title=P.title;
+ $('h1').textContent=P.h1;
+ $('mem').innerHTML='<b>À retenir :</b> '+P.mem;
+ EXOS.forEach((E,k)=>{
+  const b=document.createElement('button');b.textContent=`Ex. ${k+1} · ${E.tab}`;if(!k)b.className='on';
+  b.onclick=()=>{document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('on',j===k));document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',j===k));window.scrollTo({top:0})};
+  $('nav').appendChild(b);
+  const s=document.createElement('section');s.className='card'+(k?'':' on');s.id='s'+k;
+  s.innerHTML=`<h2>Exercice ${k+1} — ${E.title}</h2><p class="c">${E.consigne}</p>${E.top?`<div id="top${k}"></div>`:''}<div class="${E.grid?'grid':''}" id="L${k}"></div>
+  <button class="btn" id="v${k}">Vérifier</button><button class="btn s" id="n${k}">Nouvelles questions</button><div class="msg" id="m${k}"></div>`;
+  $('main').appendChild(s);
+  const st={items:[],tries:0};
+  const gen=()=>{st.tries=0;const L=$('L'+k);L.classList.remove('show');L.innerHTML='';$('m'+k).className='msg';
+   const ctx=E.setup?E.setup():{};
+   st.items=[];const seen=new Set();for(let i=0;i<E.n;i++){let it,tries=0;do{it=E.gen(i,ctx)}while(seen.has(it.html)&&++tries<60);seen.add(it.html);st.items.push(it);
+    const row=document.createElement('div');row.className='it';row.innerHTML=it.html+`<div class="ex">${(it.ex||'').replace(/…\./g,'…')}</div>`;L.appendChild(row);it.row=row;if(it.init)it.init(row)}
+   if(E.top)$('top'+k).innerHTML=E.top(ctx)};
+  $('n'+k).onclick=gen;E._st=st;E._gen=gen;
+  $('v'+k).onclick=()=>{let ok=0;st.tries++;
+   st.items.forEach(it=>{let g=false;try{g=!!it.check(it.row)}catch(e){g=false}if(g)ok++;it.row.classList.remove('ok','err');it.row.classList.add(g?'ok':'err');if(it.after)it.after(it.row,g)});
+   const tot=st.items.length,m=$('m'+k),show=ok===tot||st.tries>=3;
+   if(show){$('L'+k).classList.add('show');st.items.forEach(it=>{if(it.reveal)it.reveal(it.row)})}
+   m.className='msg '+(ok===tot?'succes':'erreur');
+   m.textContent=ok===tot?`Bravo ! Tout est juste (${ok}/${tot}).`:`${ok}/${tot} correct. `+(show?'Lis les explications sous chaque question.':`Essai ${st.tries}/3 : corrige les lignes en rouge. ${E.hint||''}`)};
+  gen()});
+}
+/* ===== Droite graduée en SVG ===== */
+/* a,b : entiers bornes ; n : parts par unité ; pts : [{x,lab,col}] */
+function line(a,b,n,pts=[],opt={}){
+ const W=740,pad=30,H=opt.h||78,y=opt.y||40,sx=(W-2*pad)/(b-a),X=v=>pad+(v-a)*sx;
+ let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${pad-14}" y1="${y}" x2="${W-pad+16}" y2="${y}" stroke="currentColor" stroke-width="2"/><path d="M${W-pad+16} ${y} l-9 -5 v10 z" fill="currentColor"/>`;
+ for(let k=a*n;k<=b*n;k++){const v=k/n,big=k%n===0,xx=X(v).toFixed(1);
+  s+=`<line x1="${xx}" y1="${y-(big?11:6)}" x2="${xx}" y2="${y+(big?11:6)}" stroke="currentColor" stroke-width="${big?2:1.2}"/>`;
+  if(big&&(!opt.only01||v===0||v===1))s+=`<text x="${xx}" y="${y+28}" text-anchor="middle" font-size="15" fill="currentColor" font-weight="${v===0?700:400}">${t(v)}</text>`}
+ (opt.arrows||[]).forEach(([u,v,lab])=>{const x1=X(u),x2=X(v);if(lab)s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${y-44}" text-anchor="middle" font-size="16" font-weight="700" fill="#e07a1f">${lab}</text>`;s+=`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#e07a1f"/></marker></defs><path d="M${x1.toFixed(1)} ${y-9} Q${((x1+x2)/2).toFixed(1)} ${y-38} ${x2.toFixed(1)} ${y-9}" fill="none" stroke="#e07a1f" stroke-width="2.5" marker-end="url(#ah)"/>`});
+ pts.forEach(p=>{const xx=X(p.x).toFixed(1);s+=`<circle cx="${xx}" cy="${y}" r="${p.r||5.5}" fill="${p.col||'#d64545'}"/>`+(p.lab?`<text x="${xx}" y="${y-16}" text-anchor="middle" font-size="16" font-weight="700" fill="${p.col||'#d64545'}">${p.lab}</text>`:'')});
+ return s+'</svg>'}
+function lineX(svg,evt,a,b){const r=svg.getBoundingClientRect(),W=740,pad=30;const px=(evt.clientX-r.left)*W/r.width;return a+(px-pad)*(b-a)/(W-2*pad)}
+
+/* ===== Outils de test (non utilisés par les élèves) ===== */
+const sv=(r,sel,v)=>{r.querySelector(sel).value=typeof v==='number'?fmt(v):String(v)};
+const sfi=(r,n,d,i=0)=>{const f=r.querySelectorAll('.fi')[i];f.querySelector('.fn').value=String(n);f.querySelector('.fd').value=String(d)};
+function __test(rounds=40){const rep=[];
+ EXOS.forEach((E,k)=>{let okSol=0,tot=0,emptyAcc=0,badAcc=0,badTot=0,noSol=0,errs=[];
+  for(let g=0;g<rounds;g++){E._gen();
+   E._st.items.forEach(it=>{tot++;
+    let e=false;try{e=!!it.check(it.row)}catch(x){}if(e)emptyAcc++;
+    if(it.bad){badTot++;try{it.bad(it.row);if(it.check(it.row)){badAcc++;if(errs.length<3)errs.push('BAD accepted: '+it.row.innerText.slice(0,90))}}catch(x){}
+     E._gen&&0}
+   });
+   E._gen();
+   E._st.items.forEach(it=>{if(!it.sol){noSol++;return}try{it.sol(it.row);if(it.check(it.row))okSol++;else if(errs.length<3)errs.push('SOL rejected: '+it.row.innerText.slice(0,120))}catch(x){errs.push('EXC '+x.message)}});
+  }
+  rep.push(`Ex${k+1} ${E.tab}: sol ${okSol}/${rounds*E.n} | vide accepté ${emptyAcc} | faux accepté ${badAcc}/${badTot} | sans sol ${noSol} ${errs.join(' || ')}`)});
+ return rep}
+
+/* ===== Page 3 : La droite graduée ===== */
+const NAMES='ABCDEGHKLMNPRST';
+function decOrFrac(n,d){return limited(n,d)?`${FQ(n,d)} = ${fmt(n/d)}`:FQ(n,d)}
+
+/* Ex 1 : lire une abscisse */
+exo({tab:'Lire',title:'Lis l\'abscisse du point',n:4,
+ consigne:'Écris l\'abscisse de chaque point rouge, sous forme de fraction (ex. : -7/4) ou de nombre décimal (ex. : -1,75). Commence par trouver en combien de parts égales chaque unité est partagée.',
+ gen(i){const n=pick([2,3,4,5,6,8,10]),a=-rnd(2,3),b=a+5;let k;do{k=rnd(a*n+1,b*n-1)}while(k%n===0);
+  const lab=NAMES[rnd(0,NAMES.length-1)];const [rn,rd]=irr(k,n);
+  return {html:`<div class="svgw">${line(a,b,n,[{x:k/n,lab}])}</div>Abscisse de ${lab} : ${inp('','90')}`,
+   check:r=>near(val(r.querySelector('input').value),k/n),sol:r=>sv(r,'input',`${k}/${n}`),bad:r=>sv(r,'input',`${k+1}/${n}`),
+   ex:`Chaque unité est partagée en ${n} parts : une graduation vaut ${F(1,n)}. Le point ${lab} est à ${Math.abs(k)} graduation${Math.abs(k)>1?'s':''} ${k<0?'à gauche':'à droite'} de 0 : son abscisse est ${F(k,n)}${rn!==k?' = '+FQ(rn,rd):''}${limited(k,n)?' = '+fmt(k/n):''}.`}}});
+
+/* Ex 2 : placer un point */
+exo({tab:'Placer',title:'Place le point sur la droite',n:4,
+ consigne:'Clique sur la droite graduée à l\'endroit où se trouve le point demandé (le point se place sur la graduation la plus proche). Attention : le découpage de la droite ne correspond pas toujours au dénominateur !',
+ gen(i){const n=pick([2,3,4,5,6,8,10]),a=-rnd(2,3),b=a+5;let k;do{k=rnd(a*n+1,b*n-1)}while(k%n===0);
+  const lab=NAMES[rnd(0,NAMES.length-1)];let [rn,rd]=irr(k,n);let shown;
+  const mode=Math.random();
+  if(n===10||(n===5&&mode<.5)||(n===2&&mode<.3)||(n===4&&mode<.3)||(n===8&&mode<.2))shown=fmt(k/n);
+  else if(rd!==n||mode<.5)shown=F(rn,rd);else{const m=pick([2,3]);shown=F(k*m,n*m)}
+  return {html:`Place le point <b>${lab}</b> d'abscisse <span class="num">${shown}</span>.<div class="svgw click">${line(a,b,n,[])}</div>`,
+   init:r=>{const w=r.querySelector('.svgw');w.onclick=e=>{const svg=w.querySelector('svg');const x=Math.round(lineX(svg,e,a,b)*n);if(x<a*n||x>b*n)return;r.dataset.k=x;w.innerHTML=line(a,b,n,[{x:x/n,lab,col:'#457b9d'}])}},
+   check:r=>+r.dataset.k===k&&r.dataset.k!==undefined,sol:r=>{r.dataset.k=k},bad:r=>{r.dataset.k=k+1},
+   reveal:r=>{if(+r.dataset.k!==k)r.querySelector('.svgw').innerHTML=line(a,b,n,[{x:k/n,lab,col:'#2a9d5c'}].concat(r.dataset.k!==undefined?[{x:+r.dataset.k/n,lab:'?',col:'#d64545'}]:[]))},
+   ex:`Une graduation vaut ${F(1,n)} ; ${shown}${shown===F(k,n)?'':' = '+F(k,n)} : on compte ${Math.abs(k)} graduation${Math.abs(k)>1?'s':''} ${k<0?'vers la gauche':'vers la droite'} à partir de 0 (point vert).`}}});
+
+/* Ex 3 : déplacements (addition de décimaux) avec un pion à déplacer */
+exo({tab:'Déplacements',title:'Additionner, c\'est se déplacer',n:4,
+ consigne:'Le point bleu est le <b>départ</b>. Déplace le <b>pion orange</b> (fais-le glisser, clique sur la droite ou utilise les boutons) : avance pour un nombre positif, recule pour un nombre négatif. La flèche indique de combien tu t\'es déplacé. Écris ensuite le résultat.',
+ gen(){let x,y,s;do{x=rnd(-18,18);y=rnd(-15,15);s=x+y}while(y===0||x===0||s<-19||s>19);
+  const minus=Math.random()<.35;const yy=minus?-y:y;
+  const txt=minus?`${x<0?'('+fmt(x/10)+')':fmt(x/10)} − ${yy<0?'('+fmt(yy/10)+')':fmt(yy/10)}`:`${x<0?'('+fmt(x/10)+')':fmt(x/10)} + ${y<0?'('+fmt(y/10)+')':fmt(y/10)}`;
+  const OPT={y:62,h:100};
+  /* dessin : départ (bleu) + pion (orange) + flèche avec le déplacement */
+  const draw=(p)=>{const d=p-x;const pts=[{x:x/10,lab:d===0?'départ':'',col:'#457b9d',r:d===0?8:5.5}];
+   if(d!==0)pts.push({x:p/10,col:'#e07a1f',r:8});
+   return line(-2,2,10,pts,{...OPT,arrows:d===0?[]:[[x/10,p/10,(d>0?'+':'−')+fmt(Math.abs(d)/10)]]})};
+  return {html:`<div class="svgw drag" style="touch-action:none;cursor:grab">${draw(x)}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px"><button type="button" class="btn s small" data-m="-1" style="margin:0">◀ recule de 0,1</button><button type="button" class="btn s small" data-m="1" style="margin:0">avance de 0,1 ▶</button><button type="button" class="btn s small" data-m="0" style="margin:0">↺ revenir au départ</button></div>
+   <span class="num">${txt}</span> = ${inp('','80')}`,
+   init:r=>{r.pos=x;const w=r.querySelector('.svgw');
+    const set=p=>{p=Math.max(-20,Math.min(20,p));if(p===r.pos)return;r.pos=p;w.innerHTML=draw(p)};
+    const fromEvt=e=>set(Math.round(lineX(w.querySelector('svg'),e,-2,2)*10));
+    let down=false;
+    w.addEventListener('pointerdown',e=>{if(r.done)return;down=true;w.setPointerCapture(e.pointerId);fromEvt(e)});
+    w.addEventListener('pointermove',e=>{if(down&&!r.done)fromEvt(e)});
+    w.addEventListener('pointerup',()=>{down=false});w.addEventListener('pointercancel',()=>{down=false});
+    r.querySelectorAll('[data-m]').forEach(bt=>bt.onclick=()=>{if(r.done)return;const m=+bt.dataset.m;set(m===0?x:r.pos+m)})},
+   check:r=>near(val(r.querySelector('input').value),s/10),sol:r=>sv(r,'input',s/10),bad:r=>sv(r,'input',(x-y)/10),
+   reveal:r=>{r.done=true;r.querySelector('.svgw').innerHTML=line(-2,2,10,[{x:x/10,col:'#457b9d'},{x:s/10,col:'#2a9d5c'}],{...OPT,arrows:[[x/10,s/10,(y>0?'+':'−')+fmt(Math.abs(y)/10)]]})},
+   ex:(minus?`Soustraire ${yy<0?'('+fmt(yy/10)+')':fmt(yy/10)}, c'est ajouter son opposé ${fmt(y/10)}. `:'')+`On part de ${fmt(x/10)} et on ${y>0?'avance':'recule'} de ${fmt(Math.abs(y)/10)} : on arrive en ${fmt(s/10)}.`}}});
+
+/* Ex 4 : encadrer avec la droite */
+exo({tab:'Encadrer',title:'Entre quels entiers ?',n:4,
+ consigne:'Le point est placé sur la droite. Écris son abscisse puis encadre-la par deux nombres entiers consécutifs.',
+ gen(){const n=pick([3,4,5,6,8]),a=-3,b=3;let k;do{k=rnd(a*n+1,b*n-1)}while(k%n===0);const v=k/n,lo=Math.floor(v);
+  return {html:`<div class="svgw">${line(a,b,n,[{x:v,lab:'P'}])}</div>Abscisse : ${inp('a','80')} &nbsp;&nbsp; ${inp('lo','50')} &lt; <b>P</b> &lt; ${inp('hi','50')}`,
+   check:r=>near(val(r.querySelector('.a').value),v)&&near(val(r.querySelector('.lo').value),lo)&&near(val(r.querySelector('.hi').value),lo+1),sol:r=>{sv(r,'.a',`${k}/${n}`);sv(r,'.lo',lo);sv(r,'.hi',lo+1)},bad:r=>{sv(r,'.a',`${k}/${n}`);sv(r,'.lo',lo+1);sv(r,'.hi',lo)},
+   ex:`P a pour abscisse ${F(k,n)}${gcd(k,n)>1?' = '+FQ(k,n):''}${limited(k,n)?' = '+fmt(v):''}. Il est situé entre ${t(lo)} et ${t(lo+1)} : ${t(lo)} &lt; ${F(k,n)} &lt; ${t(lo+1)}.`}}});
+
+buildPage({title:'La droite graduée — exercices supplémentaires',h1:'📏 Les rationnels sur la droite graduée (S1)',
+ mem:`pour placer ${F(3,4)}, on partage chaque unité en <b>4</b> parts égales (le dénominateur) et on compte <b>3</b> parts (le numérateur) à partir de 0 · si le découpage ne correspond pas, on cherche une fraction équivalente (${F(1,2)} = ${F(2,4)}) · des fractions équivalentes correspondent au <b>même point</b> · ajouter un nombre positif : on avance ; ajouter un nombre négatif : on recule · soustraire un nombre, c'est ajouter son opposé.`});
+
+</script>
+</body>
+</html>

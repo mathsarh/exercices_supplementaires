@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Décimaux et fractions</title>
+<style>
+:root{--bf:#1d3557;--b:#457b9d;--bc:#a8dadc;--fond:#f1f4f8;--pan:#fff;--tx:#1f2937;--v:#2a9d5c;--vf:#e6f6ec;--r:#d64545;--rf:#fbe9e9;--g:#6b7280;--gc:#e2e6ec;--o:#e07a1f;--sel:#dbeafe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}}
+:root[data-theme="dark"]{--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--fond);color:var(--tx);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--bf);color:#fff;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header h1{margin:0 0 8px;font-size:1.1rem}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600}
+nav button.on{background:var(--bc);color:var(--bf)}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.card{background:var(--pan);border:1px solid var(--gc);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 6px;color:var(--b);font-size:1.15rem}
+p.c{margin:0 0 12px;font-size:.92rem;line-height:1.55}
+.it{border:1px solid var(--gc);border-radius:8px;padding:8px 10px;background:var(--fond);margin-bottom:8px;line-height:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.grid .it{margin-bottom:0}
+.ok{border-color:var(--v)!important;background:var(--vf)!important}
+.err{border-color:var(--r)!important;background:var(--rf)!important}
+select,input[type=text]{padding:5px 6px;border-radius:6px;border:1px solid var(--g);background:var(--pan);color:var(--tx);font-size:.95rem;max-width:100%;vertical-align:middle}
+input[type=text]{width:78px;text-align:center}
+input.w{width:110px}
+.btn{padding:9px 16px;background:var(--bf);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer;margin-right:8px;margin-top:8px}
+.btn.s{background:transparent;color:var(--bf);border:1px solid var(--bf)}
+@media (prefers-color-scheme:dark){.btn.s{color:var(--bc);border-color:var(--bc)}}
+.msg{display:none;margin-top:10px;padding:10px;border-radius:8px;font-size:.9rem;line-height:1.4}
+.msg.succes{display:block;background:var(--vf);color:var(--v);border:1px solid var(--v)}
+.msg.erreur{display:block;background:var(--rf);color:var(--r);border:1px solid var(--r)}
+.ex{display:none;font-size:.85rem;color:var(--g);margin-top:4px;line-height:1.6}
+.show .ex{display:block}
+.mem{background:var(--pan);border-left:4px solid var(--b);padding:8px 12px;font-size:.88rem;margin-bottom:12px;border-radius:4px;line-height:1.7}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.fr>span{padding:0 3px;text-align:center}
+.fi{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:3px;margin:0 3px}
+.fi input{width:58px;padding:3px}
+.fi .bar{width:62px;border-top:2px solid currentColor}
+.num{font-weight:700;font-size:1.02rem}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.chip{border:1px solid var(--gc);background:var(--pan);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;min-width:52px;font-size:1rem;line-height:1.2;display:inline-flex;align-items:center;justify-content:center}
+.chip.on{background:var(--sel);border-color:var(--b);outline:2px solid var(--b)}
+.chip.used{opacity:.3;pointer-events:none}
+.zone{min-height:48px;border:1px dashed var(--b);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--pan)}
+.zone .sep{font-weight:700;color:var(--b)}
+.small{font-size:.8rem;padding:4px 10px;margin:0 0 0 6px}
+.svgw svg{width:100%;height:auto;display:block;color:var(--tx);max-width:760px}
+.svgw.click svg{cursor:crosshair}
+table.t{border-collapse:collapse;width:100%}
+table.t td,table.t th{border:1px solid var(--gc);padding:6px;text-align:center;font-size:.92rem}
+table.t th{background:var(--bf);color:#fff}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1 id="h1"></h1><nav id="nav"></nav></header>
+<main id="main"><div class="mem" id="mem"></div></main>
+<script>
+/* ===== Kit commun : outils numériques + moteur d'exercices ===== */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const R6=x=>Math.round(x*1e6)/1e6;
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-9;
+/* affichage d'un décimal : virgule et vrai signe moins */
+function fmt(x){x=R6(x);if(Object.is(x,-0))x=0;let s=String(x);if(/e/.test(s))s=x.toFixed(9).replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',').replace('-','−')}
+/* fraction normalisée (dénominateur positif) */
+function norm(n,d){if(d<0){n=-n;d=-d}return [n,d]}
+function irr(n,d){[n,d]=norm(n,d);const g=gcd(n,d);return [n/g,d/g]}
+const t=n=>String(n).replace('-','−');
+/* F(n,d) : fraction affichée, signe devant ; Fr(n,d) : termes bruts (signes tels quels) */
+function F(n,d){[n,d]=norm(n,d);return (n<0?'−':'')+`<span class="fr"><span>${Math.abs(n)}</span><span>${d}</span></span>`}
+function Fr(n,d){const p=x=>x<0?`(${t(x)})`:x;return `<span class="fr"><span>${t(n)}</span><span>${t(d)}</span></span>`}
+/* fraction ou entier si d=1 */
+function FQ(n,d){[n,d]=irr(n,d);return d===1?t(n):F(n,d)}
+/* est-ce que n/d a un développement décimal limité ? */
+function limited(n,d){[n,d]=irr(n,d);while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1}
+/* lecture d'une réponse : entier, décimal (virgule ou point) ou fraction a/b */
+function parseAns(s){
+ if(s==null)return null;s=String(s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+ if(s==='')return null;
+ let m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+ if(m){const n=+m[1],d=+m[2];if(d===0)return null;return {v:n/d,n,d,frac:true}}
+ m=s.match(/^[+-]?\d+([.,]\d+)?$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ m=s.match(/^[+-]?[.,]\d+$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ return null}
+const val=s=>{const a=parseAns(s);return a?a.v:NaN};
+/* widget fraction : <span class="fi"> deux champs empilés */
+function FI(cls=''){return `<span class="fi ${cls}"><input type="text" class="fn" autocomplete="off"><span class="bar"></span><input type="text" class="fd" autocomplete="off"></span>`}
+function readFI(el){const n=el.querySelector('.fn').value.trim().replace(/[−]/g,'-'),d=el.querySelector('.fd').value.trim().replace(/[−]/g,'-');
+ if(!/^[+-]?\d+$/.test(n)||!/^[+-]?\d+$/.test(d))return null;return {n:+n,d:+d}}
+const inp=(cls='',w='')=>`<input type="text" class="${cls}" ${w?`style="width:${w}px"`:''} autocomplete="off">`;
+
+/* ===== Moteur de page ===== */
+const EXOS=[];
+function exo(cfg){EXOS.push(cfg)}
+function buildPage(P){
+ document.title=P.title;
+ $('h1').textContent=P.h1;
+ $('mem').innerHTML='<b>À retenir :</b> '+P.mem;
+ EXOS.forEach((E,k)=>{
+  const b=document.createElement('button');b.textContent=`Ex. ${k+1} · ${E.tab}`;if(!k)b.className='on';
+  b.onclick=()=>{document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('on',j===k));document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',j===k));window.scrollTo({top:0})};
+  $('nav').appendChild(b);
+  const s=document.createElement('section');s.className='card'+(k?'':' on');s.id='s'+k;
+  s.innerHTML=`<h2>Exercice ${k+1} — ${E.title}</h2><p class="c">${E.consigne}</p>${E.top?`<div id="top${k}"></div>`:''}<div class="${E.grid?'grid':''}" id="L${k}"></div>
+  <button class="btn" id="v${k}">Vérifier</button><button class="btn s" id="n${k}">Nouvelles questions</button><div class="msg" id="m${k}"></div>`;
+  $('main').appendChild(s);
+  const st={items:[],tries:0};
+  const gen=()=>{st.tries=0;const L=$('L'+k);L.classList.remove('show');L.innerHTML='';$('m'+k).className='msg';
+   const ctx=E.setup?E.setup():{};
+   st.items=[];const seen=new Set();for(let i=0;i<E.n;i++){let it,tries=0;do{it=E.gen(i,ctx)}while(seen.has(it.html)&&++tries<60);seen.add(it.html);st.items.push(it);
+    const row=document.createElement('div');row.className='it';row.innerHTML=it.html+`<div class="ex">${(it.ex||'').replace(/…\./g,'…')}</div>`;L.appendChild(row);it.row=row;if(it.init)it.init(row)}
+   if(E.top)$('top'+k).innerHTML=E.top(ctx)};
+  $('n'+k).onclick=gen;E._st=st;E._gen=gen;
+  $('v'+k).onclick=()=>{let ok=0;st.tries++;
+   st.items.forEach(it=>{let g=false;try{g=!!it.check(it.row)}catch(e){g=false}if(g)ok++;it.row.classList.remove('ok','err');it.row.classList.add(g?'ok':'err');if(it.after)it.after(it.row,g)});
+   const tot=st.items.length,m=$('m'+k),show=ok===tot||st.tries>=3;
+   if(show){$('L'+k).classList.add('show');st.items.forEach(it=>{if(it.reveal)it.reveal(it.row)})}
+   m.className='msg '+(ok===tot?'succes':'erreur');
+   m.textContent=ok===tot?`Bravo ! Tout est juste (${ok}/${tot}).`:`${ok}/${tot} correct. `+(show?'Lis les explications sous chaque question.':`Essai ${st.tries}/3 : corrige les lignes en rouge. ${E.hint||''}`)};
+  gen()});
+}
+/* ===== Droite graduée en SVG ===== */
+/* a,b : entiers bornes ; n : parts par unité ; pts : [{x,lab,col}] */
+function line(a,b,n,pts=[],opt={}){
+ const W=740,pad=30,H=opt.h||78,y=opt.y||40,sx=(W-2*pad)/(b-a),X=v=>pad+(v-a)*sx;
+ let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${pad-14}" y1="${y}" x2="${W-pad+16}" y2="${y}" stroke="currentColor" stroke-width="2"/><path d="M${W-pad+16} ${y} l-9 -5 v10 z" fill="currentColor"/>`;
+ for(let k=a*n;k<=b*n;k++){const v=k/n,big=k%n===0,xx=X(v).toFixed(1);
+  s+=`<line x1="${xx}" y1="${y-(big?11:6)}" x2="${xx}" y2="${y+(big?11:6)}" stroke="currentColor" stroke-width="${big?2:1.2}"/>`;
+  if(big&&(!opt.only01||v===0||v===1))s+=`<text x="${xx}" y="${y+28}" text-anchor="middle" font-size="15" fill="currentColor" font-weight="${v===0?700:400}">${t(v)}</text>`}
+ (opt.arrows||[]).forEach(([u,v,lab])=>{const x1=X(u),x2=X(v);if(lab)s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${y-44}" text-anchor="middle" font-size="16" font-weight="700" fill="#e07a1f">${lab}</text>`;s+=`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#e07a1f"/></marker></defs><path d="M${x1.toFixed(1)} ${y-9} Q${((x1+x2)/2).toFixed(1)} ${y-38} ${x2.toFixed(1)} ${y-9}" fill="none" stroke="#e07a1f" stroke-width="2.5" marker-end="url(#ah)"/>`});
+ pts.forEach(p=>{const xx=X(p.x).toFixed(1);s+=`<circle cx="${xx}" cy="${y}" r="${p.r||5.5}" fill="${p.col||'#d64545'}"/>`+(p.lab?`<text x="${xx}" y="${y-16}" text-anchor="middle" font-size="16" font-weight="700" fill="${p.col||'#d64545'}">${p.lab}</text>`:'')});
+ return s+'</svg>'}
+function lineX(svg,evt,a,b){const r=svg.getBoundingClientRect(),W=740,pad=30;const px=(evt.clientX-r.left)*W/r.width;return a+(px-pad)*(b-a)/(W-2*pad)}
+
+/* ===== Outils de test (non utilisés par les élèves) ===== */
+const sv=(r,sel,v)=>{r.querySelector(sel).value=typeof v==='number'?fmt(v):String(v)};
+const sfi=(r,n,d,i=0)=>{const f=r.querySelectorAll('.fi')[i];f.querySelector('.fn').value=String(n);f.querySelector('.fd').value=String(d)};
+function __test(rounds=40){const rep=[];
+ EXOS.forEach((E,k)=>{let okSol=0,tot=0,emptyAcc=0,badAcc=0,badTot=0,noSol=0,errs=[];
+  for(let g=0;g<rounds;g++){E._gen();
+   E._st.items.forEach(it=>{tot++;
+    let e=false;try{e=!!it.check(it.row)}catch(x){}if(e)emptyAcc++;
+    if(it.bad){badTot++;try{it.bad(it.row);if(it.check(it.row)){badAcc++;if(errs.length<3)errs.push('BAD accepted: '+it.row.innerText.slice(0,90))}}catch(x){}
+     E._gen&&0}
+   });
+   E._gen();
+   E._st.items.forEach(it=>{if(!it.sol){noSol++;return}try{it.sol(it.row);if(it.check(it.row))okSol++;else if(errs.length<3)errs.push('SOL rejected: '+it.row.innerText.slice(0,120))}catch(x){errs.push('EXC '+x.message)}});
+  }
+  rep.push(`Ex${k+1} ${E.tab}: sol ${okSol}/${rounds*E.n} | vide accepté ${emptyAcc} | faux accepté ${badAcc}/${badTot} | sans sol ${noSol} ${errs.join(' || ')}`)});
+ return rep}
+
+/* ===== Page 1 : Les fractions — signe, équivalence, simplification ===== */
+
+/* Ex 1 : signe d'une fraction */
+exo({tab:'Signe',title:'Positive, négative, nulle… ou impossible ?',n:8,grid:true,
+ consigne:'Pour chaque fraction, choisis ce qui convient. Attention aux fractions particulières !',
+ setup(){const types=shuffle(['pp','nn','pn','np','zero','dz','pp','nn','pn','np']).slice(0,8);if(!types.includes('dz'))types[rnd(0,7)]='dz';return {types}},
+ gen(i,c){const ty=c.types[i];let n=rnd(1,15),d=rnd(2,15);
+  if(ty==='nn'){n=-n;d=-d}else if(ty==='pn')d=-d;else if(ty==='np')n=-n;else if(ty==='zero'){n=0;if(Math.random()<.5)d=-d}else if(ty==='dz'){d=0;if(Math.random()<.5)n=-n}
+  const ans=ty==='zero'?'nulle':ty==='dz'?'impossible':(n>0)===(d>0)?'positive':'négative';
+  const ex=ty==='dz'?'Le dénominateur vaut 0 : on ne peut jamais diviser par 0, cette fraction n\'existe pas.':ty==='zero'?'Le numérateur vaut 0 : la fraction est égale à 0 (ni positive, ni négative).':(n>0)===(d>0)?`Les termes ${t(n)} et ${t(d)} sont de même signe : la fraction est positive${n<0?` : ${Fr(n,d)} = ${F(n,d)}`:''}.`:`Les termes ${t(n)} et ${t(d)} sont de signes contraires : la fraction est négative${d<0?` : on l'écrit ${F(n,d)} (dénominateur positif)`:''}.`;
+  return {html:`<span class="num">${Fr(n,d)}</span> est <select><option value="">—</option><option>positive</option><option>négative</option><option>nulle</option><option>impossible</option></select>`,
+   check:r=>r.querySelector('select').value===ans,ex,sol:r=>sv(r,'select',ans),bad:r=>sv(r,'select',ans==='positive'?'négative':'positive')}}});
+
+/* Ex 2 : fractions particulières et quotients */
+exo({tab:'Valeur',title:'Fractions particulières',n:8,grid:true,
+ consigne:'Écris la valeur de chaque fraction sous la forme d\'un nombre entier. Une fraction, c\'est un quotient : le numérateur divisé par le dénominateur.',
+ setup(){return {types:shuffle(['un','moinsun','den1','zero','quot','quot','un','moinsun'])}},
+ gen(i,c){const ty=c.types[i];let n,d,ex;
+  if(ty==='un'){n=rnd(2,40)*(Math.random()<.5?-1:1);d=n;ex='Les termes sont égaux : la fraction vaut 1.'}
+  else if(ty==='moinsun'){n=rnd(2,40);if(Math.random()<.5)n=-n;d=-n;ex='Les termes sont opposés : la fraction vaut −1.'}
+  else if(ty==='den1'){n=rnd(2,60)*(Math.random()<.5?-1:1);d=1;ex=`Le dénominateur vaut 1 : la fraction est égale à son numérateur, ${t(n)}.`}
+  else if(ty==='zero'){n=0;d=rnd(2,30)*(Math.random()<.5?-1:1);ex='Le numérateur vaut 0 : la fraction vaut 0.'}
+  else{const q=rnd(2,12),dd=rnd(2,9);d=dd*(Math.random()<.5?-1:1);n=q*dd*(Math.random()<.5?-1:1);ex=`${t(n)} : ${d<0?'('+t(d)+')':d} = ${t(n/d)}.`}
+  const v=n/d;
+  return {html:`<span class="num">${Fr(n,d)}</span> = ${inp()}`,check:r=>near(val(r.querySelector('input').value),v)&&/^[+-]?\d+$/.test(r.querySelector('input').value.trim().replace('−','-')),ex,sol:r=>sv(r,'input',v),bad:r=>sv(r,'input',-v||1)}}});
+
+/* Ex 3 : fraction équivalente à compléter */
+exo({tab:'Équivalentes',title:'Complète la fraction équivalente',n:8,grid:true,
+ consigne:'Complète pour obtenir une fraction équivalente. Rappel : on multiplie (ou on divise) les deux termes par le même nombre non nul.',
+ gen(i){let a,b;do{a=rnd(1,11);b=rnd(2,13)}while(gcd(a,b)!==1||a===b);if(Math.random()<.3)a=-a;
+  const k=rnd(2,12),down=Math.random()<.3,missNum=Math.random()<.5;
+  let L=[a,b],Rr=[a*k,b*k];if(down){[L,Rr]=[Rr,L]}
+  const ans=missNum?Rr[0]:Rr[1];
+  const right=missNum?`<span class="fi">${inp('a','')}<span class="bar"></span><span>${Rr[1]}</span></span>`:`<span class="fi"><span>${t(Rr[0])}</span><span class="bar"></span>${inp('a','')}</span>`;
+  const op=down?':':'.',kk=k;
+  const ex=missNum?`${L[1]} ${op} ${kk} = ${Rr[1]}, donc on fait de même au numérateur : ${t(L[0])} ${op} ${kk} = ${t(Rr[0])}.`:`${t(L[0])} ${op} ${kk} = ${t(Rr[0])}, donc on fait de même au dénominateur : ${L[1]} ${op} ${kk} = ${Rr[1]}.`;
+  return {html:`<span class="num">${F(L[0],L[1])} = ${right}</span>`,check:r=>{const s=r.querySelector('input').value.trim().replace('−','-');return /^[+-]?\d+$/.test(s)&&+s===ans},ex,sol:r=>sv(r,'input',ans),bad:r=>sv(r,'input',ans+1)}}});
+
+/* Ex 4 : repérer les fractions équivalentes */
+exo({tab:'Repérer',title:'Retrouve toutes les fractions équivalentes',n:3,
+ consigne:'Clique sur <b>toutes</b> les fractions équivalentes à la fraction encadrée (clique à nouveau pour désélectionner).',
+ gen(){let a,b;do{a=rnd(1,8);b=rnd(2,12)}while(gcd(a,b)!==1||a>=b);
+  const good=shuffle([2,3,4,5,6,7,8,9,10,12]).slice(0,rnd(3,4)).map(k=>[a*k,b*k]);
+  const bad=[];const add=(x,y)=>{if(y>0&&x>0&&!near(x/y,a/b)&&!bad.some(p=>p[0]===x&&p[1]===y)&&!good.some(p=>p[0]===x&&p[1]===y))bad.push([x,y])};
+  const k1=rnd(2,6),k2=rnd(2,6),k3=rnd(2,6);add(a*k1+1,b*k1);add(a*k2,b*k2+k2);add(b,a);add(a+k3,b+k3);add(a*k1,b*k2===b*k1?b*k1+1:b*k2);add(a*2+1,b*2);
+  const all=shuffle([...good.map(p=>[...p,1]),...bad.slice(0,8-good.length).map(p=>[...p,0])]);
+  return {html:`Fractions équivalentes à <span class="num" style="display:inline-flex;align-items:center;vertical-align:middle;border:2px solid var(--b);border-radius:6px;padding:4px 8px;line-height:1.2">${F(a,b)}</span> :<div class="chips">${all.map(p=>`<button type="button" class="chip" data-g="${p[2]}">${F(p[0],p[1])}</button>`).join('')}</div>`,
+   init:r=>r.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('on')),
+   check:r=>[...r.querySelectorAll('.chip')].every(c=>c.classList.contains('on')===(c.dataset.g==='1')),
+   sol:r=>r.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.g==='1')),bad:r=>r.querySelectorAll('.chip').forEach(c=>c.classList.add('on')),
+   ex:`Les bonnes réponses : ${good.map(p=>F(p[0],p[1])+` (termes de ${F(a,b)} multipliés par ${p[0]/a})`).join(' ; ')}.`}}});
+
+/* Ex 5 : rendre irréductible */
+exo({tab:'Irréductible',title:'Rends chaque fraction irréductible',n:8,grid:true,
+ consigne:'Écris la fraction irréductible égale à la fraction donnée. Le dénominateur doit être positif : le signe « − » se place au numérateur. Tu peux simplifier en plusieurs fois sur ta feuille.',
+ hint:'Vérifie que tes deux termes n\'ont plus de diviseur commun et que le dénominateur est positif.',
+ gen(){let a,b;do{a=rnd(1,13);b=rnd(2,15)}while(gcd(a,b)!==1);const k=pick([2,3,4,5,6,7,8,9,10,11,12,15,25]);
+  let n=a*k,d=b*k;const s=rnd(0,3);if(s===1)n=-n;else if(s===2)d=-d;else if(s===3){n=-n;d=-d}
+  const [rn,rd]=irr(n,d);
+  return {html:`<span class="num">${Fr(n,d)} = ${FI()}</span>`,check:r=>{const f=readFI(r.querySelector('.fi'));if(!f)return false;
+   if(f.d===1&&rd===1)return f.n===rn;return f.n===rn&&f.d===rd},sol:r=>sfi(r,rn,rd),bad:r=>sfi(r,-rn,-rd),
+   ex:`Le plus grand diviseur commun de ${Math.abs(n)} et ${Math.abs(d)} est ${k}. ${Fr(n,d)} = ${(n<0||d<0)?Fr(n/k,d/k)+' = ':''}${FQ(rn,rd)}${(n<0)!==(d<0)?' (signes contraires : fraction négative)':(n<0?' (termes de même signe : fraction positive)':'')}.`}}});
+
+/* Ex 6 : fréquence, chance */
+exo({tab:'Chance',title:'Un sachet de bonbons',n:4,top:c=>`<div class="it" style="background:var(--pan)">Un sachet opaque contient ${c.L.map(x=>`<b>${x[1]}</b> bonbon${x[1]>1?'s':''} ${x[0]}`).join(', ')}, soit <b>${c.tot}</b> bonbons en tout.</div>`,
+ consigne:'On prend un bonbon au hasard dans le sachet. Réponds par une fraction irréductible ou en choisissant le goût.',
+ setup(){const g=shuffle(['à l\'orange','à la menthe','au citron','à la fraise','à la cerise']).slice(0,4);let cs;
+  do{cs=[rnd(1,12),rnd(1,12),rnd(1,12),rnd(1,12)]}while(new Set(cs).size<4||![20,24,30,36,40].includes(cs.reduce((a,b)=>a+b)));
+  return {L:g.map((x,i)=>[x,cs[i]]),tot:cs.reduce((a,b)=>a+b),order:shuffle([0,1,2,3])}},
+ gen(i,c){const j=c.order[i],[g,cnt]=c.L[j],[rn,rd]=irr(cnt,c.tot);
+  if(i<3)return {html:`Quelle est la chance de prendre un bonbon <b>${g}</b> ? ${FI()}`,check:r=>{const f=readFI(r.querySelector('.fi'));return f&&f.n===rn&&f.d===rd},sol:r=>sfi(r,rn,rd),bad:r=>sfi(r,rn,rd+1),ex:`Il y a ${cnt} bonbon${cnt>1?'s':''} ${g} sur ${c.tot} : ${F(cnt,c.tot)}${rd!==c.tot?' = '+F(rn,rd):''}.`};
+  return {html:`Malika avait <b>${rn} chance${rn>1?'s':''} sur ${rd}</b> de prendre le goût qu'elle a eu. Quel est ce goût ? <select><option value="">—</option>${c.L.map(x=>`<option>${x[0]}</option>`).join('')}</select>`,
+   check:r=>r.querySelector('select').value===g,sol:r=>sv(r,'select',g),ex:`${F(rn,rd)}${rd!==c.tot?' = '+F(cnt,c.tot):''} : il y a ${cnt} bonbon${cnt>1?'s':''} sur ${c.tot} de ce goût, ce sont les bonbons ${g}.`}}});
+
+buildPage({title:'Les fractions — exercices supplémentaires',h1:'½ Les fractions : signe, équivalence, simplification (S1)',
+ mem:`dans la fraction ${F(3,4)}, 3 est le <b>numérateur</b>, 4 le <b>dénominateur</b>, 3 et 4 sont les <b>termes</b> · le dénominateur n'est <b>jamais nul</b> · termes de même signe → fraction positive ; de signes contraires → fraction négative (on garde le dénominateur positif : −${F(4,7)} ou ${Fr(-4,7)}, pas ${Fr(4,-7)}) · on obtient une fraction <b>équivalente</b> en multipliant ou en divisant les deux termes par un même nombre non nul · une fraction est <b>irréductible</b> quand ses termes n'ont plus de diviseur commun (autre que 1).`});
+
+</script>
+</body>
+</html>

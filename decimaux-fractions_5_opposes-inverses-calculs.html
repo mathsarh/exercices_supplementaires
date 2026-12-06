@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Décimaux et fractions</title>
+<style>
+:root{--bf:#1d3557;--b:#457b9d;--bc:#a8dadc;--fond:#f1f4f8;--pan:#fff;--tx:#1f2937;--v:#2a9d5c;--vf:#e6f6ec;--r:#d64545;--rf:#fbe9e9;--g:#6b7280;--gc:#e2e6ec;--o:#e07a1f;--sel:#dbeafe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}}
+:root[data-theme="dark"]{--fond:#12161f;--pan:#1b2130;--tx:#e8ebf1;--gc:#2b3242;--vf:#16301f;--rf:#3a1c1c;--sel:#1e3a5f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--fond);color:var(--tx);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--bf);color:#fff;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+header h1{margin:0 0 8px;font-size:1.1rem}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600}
+nav button.on{background:var(--bc);color:var(--bf)}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.card{background:var(--pan);border:1px solid var(--gc);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 6px;color:var(--b);font-size:1.15rem}
+p.c{margin:0 0 12px;font-size:.92rem;line-height:1.55}
+.it{border:1px solid var(--gc);border-radius:8px;padding:8px 10px;background:var(--fond);margin-bottom:8px;line-height:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.grid .it{margin-bottom:0}
+.ok{border-color:var(--v)!important;background:var(--vf)!important}
+.err{border-color:var(--r)!important;background:var(--rf)!important}
+select,input[type=text]{padding:5px 6px;border-radius:6px;border:1px solid var(--g);background:var(--pan);color:var(--tx);font-size:.95rem;max-width:100%;vertical-align:middle}
+input[type=text]{width:78px;text-align:center}
+input.w{width:110px}
+.btn{padding:9px 16px;background:var(--bf);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer;margin-right:8px;margin-top:8px}
+.btn.s{background:transparent;color:var(--bf);border:1px solid var(--bf)}
+@media (prefers-color-scheme:dark){.btn.s{color:var(--bc);border-color:var(--bc)}}
+.msg{display:none;margin-top:10px;padding:10px;border-radius:8px;font-size:.9rem;line-height:1.4}
+.msg.succes{display:block;background:var(--vf);color:var(--v);border:1px solid var(--v)}
+.msg.erreur{display:block;background:var(--rf);color:var(--r);border:1px solid var(--r)}
+.ex{display:none;font-size:.85rem;color:var(--g);margin-top:4px;line-height:1.6}
+.show .ex{display:block}
+.mem{background:var(--pan);border-left:4px solid var(--b);padding:8px 12px;font-size:.88rem;margin-bottom:12px;border-radius:4px;line-height:1.7}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.fr>span{padding:0 3px;text-align:center}
+.fi{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:3px;margin:0 3px}
+.fi input{width:58px;padding:3px}
+.fi .bar{width:62px;border-top:2px solid currentColor}
+.num{font-weight:700;font-size:1.02rem}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.chip{border:1px solid var(--gc);background:var(--pan);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;min-width:52px;font-size:1rem;line-height:1.2;display:inline-flex;align-items:center;justify-content:center}
+.chip.on{background:var(--sel);border-color:var(--b);outline:2px solid var(--b)}
+.chip.used{opacity:.3;pointer-events:none}
+.zone{min-height:48px;border:1px dashed var(--b);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--pan)}
+.zone .sep{font-weight:700;color:var(--b)}
+.small{font-size:.8rem;padding:4px 10px;margin:0 0 0 6px}
+.svgw svg{width:100%;height:auto;display:block;color:var(--tx);max-width:760px}
+.svgw.click svg{cursor:crosshair}
+table.t{border-collapse:collapse;width:100%}
+table.t td,table.t th{border:1px solid var(--gc);padding:6px;text-align:center;font-size:.92rem}
+table.t th{background:var(--bf);color:#fff}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1 id="h1"></h1><nav id="nav"></nav></header>
+<main id="main"><div class="mem" id="mem"></div></main>
+<script>
+/* ===== Kit commun : outils numériques + moteur d'exercices ===== */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const R6=x=>Math.round(x*1e6)/1e6;
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-9;
+/* affichage d'un décimal : virgule et vrai signe moins */
+function fmt(x){x=R6(x);if(Object.is(x,-0))x=0;let s=String(x);if(/e/.test(s))s=x.toFixed(9).replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',').replace('-','−')}
+/* fraction normalisée (dénominateur positif) */
+function norm(n,d){if(d<0){n=-n;d=-d}return [n,d]}
+function irr(n,d){[n,d]=norm(n,d);const g=gcd(n,d);return [n/g,d/g]}
+const t=n=>String(n).replace('-','−');
+/* F(n,d) : fraction affichée, signe devant ; Fr(n,d) : termes bruts (signes tels quels) */
+function F(n,d){[n,d]=norm(n,d);return (n<0?'−':'')+`<span class="fr"><span>${Math.abs(n)}</span><span>${d}</span></span>`}
+function Fr(n,d){const p=x=>x<0?`(${t(x)})`:x;return `<span class="fr"><span>${t(n)}</span><span>${t(d)}</span></span>`}
+/* fraction ou entier si d=1 */
+function FQ(n,d){[n,d]=irr(n,d);return d===1?t(n):F(n,d)}
+/* est-ce que n/d a un développement décimal limité ? */
+function limited(n,d){[n,d]=irr(n,d);while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1}
+/* lecture d'une réponse : entier, décimal (virgule ou point) ou fraction a/b */
+function parseAns(s){
+ if(s==null)return null;s=String(s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+ if(s==='')return null;
+ let m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+ if(m){const n=+m[1],d=+m[2];if(d===0)return null;return {v:n/d,n,d,frac:true}}
+ m=s.match(/^[+-]?\d+([.,]\d+)?$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ m=s.match(/^[+-]?[.,]\d+$/);
+ if(m)return {v:parseFloat(s.replace(',','.')),dec:true};
+ return null}
+const val=s=>{const a=parseAns(s);return a?a.v:NaN};
+/* widget fraction : <span class="fi"> deux champs empilés */
+function FI(cls=''){return `<span class="fi ${cls}"><input type="text" class="fn" autocomplete="off"><span class="bar"></span><input type="text" class="fd" autocomplete="off"></span>`}
+function readFI(el){const n=el.querySelector('.fn').value.trim().replace(/[−]/g,'-'),d=el.querySelector('.fd').value.trim().replace(/[−]/g,'-');
+ if(!/^[+-]?\d+$/.test(n)||!/^[+-]?\d+$/.test(d))return null;return {n:+n,d:+d}}
+const inp=(cls='',w='')=>`<input type="text" class="${cls}" ${w?`style="width:${w}px"`:''} autocomplete="off">`;
+
+/* ===== Moteur de page ===== */
+const EXOS=[];
+function exo(cfg){EXOS.push(cfg)}
+function buildPage(P){
+ document.title=P.title;
+ $('h1').textContent=P.h1;
+ $('mem').innerHTML='<b>À retenir :</b> '+P.mem;
+ EXOS.forEach((E,k)=>{
+  const b=document.createElement('button');b.textContent=`Ex. ${k+1} · ${E.tab}`;if(!k)b.className='on';
+  b.onclick=()=>{document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('on',j===k));document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',j===k));window.scrollTo({top:0})};
+  $('nav').appendChild(b);
+  const s=document.createElement('section');s.className='card'+(k?'':' on');s.id='s'+k;
+  s.innerHTML=`<h2>Exercice ${k+1} — ${E.title}</h2><p class="c">${E.consigne}</p>${E.top?`<div id="top${k}"></div>`:''}<div class="${E.grid?'grid':''}" id="L${k}"></div>
+  <button class="btn" id="v${k}">Vérifier</button><button class="btn s" id="n${k}">Nouvelles questions</button><div class="msg" id="m${k}"></div>`;
+  $('main').appendChild(s);
+  const st={items:[],tries:0};
+  const gen=()=>{st.tries=0;const L=$('L'+k);L.classList.remove('show');L.innerHTML='';$('m'+k).className='msg';
+   const ctx=E.setup?E.setup():{};
+   st.items=[];const seen=new Set();for(let i=0;i<E.n;i++){let it,tries=0;do{it=E.gen(i,ctx)}while(seen.has(it.html)&&++tries<60);seen.add(it.html);st.items.push(it);
+    const row=document.createElement('div');row.className='it';row.innerHTML=it.html+`<div class="ex">${(it.ex||'').replace(/…\./g,'…')}</div>`;L.appendChild(row);it.row=row;if(it.init)it.init(row)}
+   if(E.top)$('top'+k).innerHTML=E.top(ctx)};
+  $('n'+k).onclick=gen;E._st=st;E._gen=gen;
+  $('v'+k).onclick=()=>{let ok=0;st.tries++;
+   st.items.forEach(it=>{let g=false;try{g=!!it.check(it.row)}catch(e){g=false}if(g)ok++;it.row.classList.remove('ok','err');it.row.classList.add(g?'ok':'err');if(it.after)it.after(it.row,g)});
+   const tot=st.items.length,m=$('m'+k),show=ok===tot||st.tries>=3;
+   if(show){$('L'+k).classList.add('show');st.items.forEach(it=>{if(it.reveal)it.reveal(it.row)})}
+   m.className='msg '+(ok===tot?'succes':'erreur');
+   m.textContent=ok===tot?`Bravo ! Tout est juste (${ok}/${tot}).`:`${ok}/${tot} correct. `+(show?'Lis les explications sous chaque question.':`Essai ${st.tries}/3 : corrige les lignes en rouge. ${E.hint||''}`)};
+  gen()});
+}
+/* ===== Droite graduée en SVG ===== */
+/* a,b : entiers bornes ; n : parts par unité ; pts : [{x,lab,col}] */
+function line(a,b,n,pts=[],opt={}){
+ const W=740,pad=30,H=opt.h||78,y=opt.y||40,sx=(W-2*pad)/(b-a),X=v=>pad+(v-a)*sx;
+ let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${pad-14}" y1="${y}" x2="${W-pad+16}" y2="${y}" stroke="currentColor" stroke-width="2"/><path d="M${W-pad+16} ${y} l-9 -5 v10 z" fill="currentColor"/>`;
+ for(let k=a*n;k<=b*n;k++){const v=k/n,big=k%n===0,xx=X(v).toFixed(1);
+  s+=`<line x1="${xx}" y1="${y-(big?11:6)}" x2="${xx}" y2="${y+(big?11:6)}" stroke="currentColor" stroke-width="${big?2:1.2}"/>`;
+  if(big&&(!opt.only01||v===0||v===1))s+=`<text x="${xx}" y="${y+28}" text-anchor="middle" font-size="15" fill="currentColor" font-weight="${v===0?700:400}">${t(v)}</text>`}
+ (opt.arrows||[]).forEach(([u,v,lab])=>{const x1=X(u),x2=X(v);if(lab)s+=`<text x="${((x1+x2)/2).toFixed(1)}" y="${y-44}" text-anchor="middle" font-size="16" font-weight="700" fill="#e07a1f">${lab}</text>`;s+=`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#e07a1f"/></marker></defs><path d="M${x1.toFixed(1)} ${y-9} Q${((x1+x2)/2).toFixed(1)} ${y-38} ${x2.toFixed(1)} ${y-9}" fill="none" stroke="#e07a1f" stroke-width="2.5" marker-end="url(#ah)"/>`});
+ pts.forEach(p=>{const xx=X(p.x).toFixed(1);s+=`<circle cx="${xx}" cy="${y}" r="${p.r||5.5}" fill="${p.col||'#d64545'}"/>`+(p.lab?`<text x="${xx}" y="${y-16}" text-anchor="middle" font-size="16" font-weight="700" fill="${p.col||'#d64545'}">${p.lab}</text>`:'')});
+ return s+'</svg>'}
+function lineX(svg,evt,a,b){const r=svg.getBoundingClientRect(),W=740,pad=30;const px=(evt.clientX-r.left)*W/r.width;return a+(px-pad)*(b-a)/(W-2*pad)}
+
+/* ===== Outils de test (non utilisés par les élèves) ===== */
+const sv=(r,sel,v)=>{r.querySelector(sel).value=typeof v==='number'?fmt(v):String(v)};
+const sfi=(r,n,d,i=0)=>{const f=r.querySelectorAll('.fi')[i];f.querySelector('.fn').value=String(n);f.querySelector('.fd').value=String(d)};
+function __test(rounds=40){const rep=[];
+ EXOS.forEach((E,k)=>{let okSol=0,tot=0,emptyAcc=0,badAcc=0,badTot=0,noSol=0,errs=[];
+  for(let g=0;g<rounds;g++){E._gen();
+   E._st.items.forEach(it=>{tot++;
+    let e=false;try{e=!!it.check(it.row)}catch(x){}if(e)emptyAcc++;
+    if(it.bad){badTot++;try{it.bad(it.row);if(it.check(it.row)){badAcc++;if(errs.length<3)errs.push('BAD accepted: '+it.row.innerText.slice(0,90))}}catch(x){}
+     E._gen&&0}
+   });
+   E._gen();
+   E._st.items.forEach(it=>{if(!it.sol){noSol++;return}try{it.sol(it.row);if(it.check(it.row))okSol++;else if(errs.length<3)errs.push('SOL rejected: '+it.row.innerText.slice(0,120))}catch(x){errs.push('EXC '+x.message)}});
+  }
+  rep.push(`Ex${k+1} ${E.tab}: sol ${okSol}/${rounds*E.n} | vide accepté ${emptyAcc} | faux accepté ${badAcc}/${badTot} | sans sol ${noSol} ${errs.join(' || ')}`)});
+ return rep}
+
+/* ===== Page 5 : Opposés, inverses, calculs avec des décimaux ===== */
+const P_=x=>x<0?`(${fmt(x)})`:fmt(x);
+const d1=(a,b)=>rnd(a,b)/10, d2=(a,b)=>rnd(a,b)/100;
+
+/* Ex 1 : opposé et inverse */
+exo({tab:'Opposé / inverse',title:'Ne confonds pas opposé et inverse',n:6,
+ consigne:'Complète l\'opposé et l\'inverse de chaque nombre. Tu peux répondre par une fraction (ex. : -5/3) ou par un nombre décimal.',
+ setup(){return {ty:shuffle(['int','int','frac','frac','dec','negfrac'])}},
+ gen(i,c){const ty=c.ty[i];let n,d,h;
+  if(ty==='int'){n=pick([2,3,4,5,6,7,8,9,10,16,20,25])*(Math.random()<.5?-1:1);d=1;h=t(n)}
+  else if(ty==='dec'){[n,d]=pick([[1,4],[1,2],[1,5],[3,4],[5,2],[2,5],[1,10],[1,8],[5,4]]);if(Math.random()<.5)n=-n;h=fmt(n/d)}
+  else{do{n=rnd(1,9);d=rnd(2,9)}while(gcd(n,d)!==1);if(ty==='negfrac'||Math.random()<.3)n=-n;h=F(n,d)}
+  const v=n/d;
+  return {html:`Nombre : <span class="num">${h}</span> &nbsp;→ opposé : ${inp('op','80')} &nbsp; inverse : ${inp('iv','80')}`,
+   check:r=>near(val(r.querySelector('.op').value),-v)&&near(val(r.querySelector('.iv').value),1/v),sol:r=>{sv(r,'.op',`${-n}/${d}`);sv(r,'.iv',`${d}/${n}`)},bad:r=>{sv(r,'.iv',`${-n}/${d}`);sv(r,'.op',`${d}/${n}`)},
+   ex:`Opposé : ${FQ(-n,d)}${limited(n,d)&&d>1?' = '+fmt(-v):''} (même distance à 0, signe contraire ; ${h} + opposé = 0). Inverse : ${FQ(d,n)}${limited(d,n)&&Math.abs(n)>1?' = '+fmt(1/v):''} (même signe ; ${h} . inverse = 1).`}}});
+
+/* Ex 2 : rectangles d'aire 1 */
+exo({tab:'Aire 1',title:'Des rectangles d\'aire 1',n:4,grid:true,
+ consigne:'Chaque rectangle a une aire de 1 unité. Trouve la dimension manquante : c\'est l\'inverse de la dimension donnée. Réponds par une fraction ou un nombre décimal.',
+ gen(){const [n,d]=pick([[2,1],[4,1],[5,1],[3,1],[1,2],[3,10],[1,4],[5,2],[4,5],[3,4],[2,3],[8,1],[1,5]]);const L=n/d;
+  const sh=Math.random()<.5&&limited(n,d)?fmt(L):FQ(n,d);
+  return {html:`Longueur : <span class="num">${sh}</span><br>Largeur : ${inp('','80')}`,check:r=>near(val(r.querySelector('input').value),d/n),sol:r=>sv(r,'input',`${d}/${n}`),bad:r=>sv(r,'input',`${n}/${d}`),
+   ex:`${sh} . ${FQ(d,n)} = 1 : la largeur est l'inverse de la longueur, ${FQ(d,n)}${limited(d,n)&&n>1?' = '+fmt(d/n):''}.`}}});
+
+/* Ex 3 : calculs */
+const OPS=['++','+-','-','-','x','x',':',':','x','+-'];
+exo({tab:'Calculer',title:'Calcule avec des nombres décimaux',n:10,grid:true,
+ consigne:'Calcule. Pense à la règle des signes : addition/soustraction → déplacements ; produit/quotient → même signe : positif, signes contraires : négatif.',
+ setup(){return {o:shuffle(OPS)}},
+ gen(i,c){const o=c.o[i];let a,b,r,h,ex;
+  if(o==='++'){a=-d1(5,99);b=-d1(5,99);r=a+b;h=`${P_(a)} + ${P_(b)}`;ex='Deux négatifs : on additionne les distances à 0 et on garde le signe −.'}
+  else if(o==='+-'){a=d2(-999,999);b=d1(-99,99);if(!b)b=0.5;r=a+b;h=`${P_(a)} + ${P_(b)}`;ex=(a<0)===(b<0)?'Même signe : on additionne les distances à 0.':'Signes contraires : on soustrait les distances à 0 et on prend le signe du plus éloigné de 0.'}
+  else if(o==='-'){a=d1(-99,99);b=d1(-99,99);if(!b)b=-1.5;r=a-b;h=`${fmt(a)} − ${P_(b)}`;ex=`Soustraire ${P_(b)}, c'est ajouter son opposé : ${fmt(a)} + ${P_(-b)}.`}
+  else if(o==='x'){const f=pick([[d1(-49,49),rnd(-9,9)],[d1(-30,30),d1(-9,9)],[pick([10,100,1000,-10,-100]),d2(-999,999)],[pick([20,4,-5,50,0.5,-0.2]),d1(-99,99)]]);[a,b]=f;if(!a)a=1.5;if(!b)b=-3;r=a*b;h=`${P_(a)} . ${P_(b)}`;ex=(a<0)===(b<0)?'Même signe : produit positif.':'Signes contraires : produit négatif.'}
+  else{b=pick([2,4,5,-2,-4,-5,0.5,-0.5,0.2,-0.4,3,-7,1.2,-0.6]);const q=d1(-60,60)||2.5;a=R6(b*q);r=q;h=`${P_(a)} : ${P_(b)}`;ex=(a<0)===(b<0)?'Même signe : quotient positif.':'Signes contraires : quotient négatif.'}
+  r=R6(r);
+  return {html:`<span class="num">${h}</span> = ${inp('','90')}`,check:r2=>near(val(r2.querySelector('input').value),r),sol:r2=>sv(r2,'input',r),bad:r2=>sv(r2,'input',-r||1),ex:`${ex} Résultat : ${fmt(r)}.`}}});
+
+/* Ex 4 : calcul astucieux (commutativité, associativité) */
+exo({tab:'Astucieux',title:'Calcule astucieusement',n:4,
+ consigne:'Complète le calcul organisé : on change l\'ordre des termes (ou des facteurs) et on les regroupe pour obtenir des nombres « ronds ». Écris le résultat de chaque parenthèse, puis le résultat final.',
+ gen(i){if(i<2){/* somme */
+   let x1,x2;do{x1=d2(101,499);x2=d2(101,499)}while(Math.abs(x1-x2)<0.3||Math.round(x1*100)%100===Math.round(x2*100)%100||Math.round(x1*100)%100+Math.round(x2*100)%100===100||Number.isInteger(R6(x1*10))||Number.isInteger(R6(x2*10)));const y1=R6(Math.ceil(x1)+rnd(0,2)-x1),y2=R6(Math.ceil(x2)+rnd(0,2)-x2);const z=rnd(2,9)*(i===1?-1:1);
+   if(i===1){x1=-x1}
+   const s1=R6(x1+(i===1?-y1:y1)),s2=R6(x2+y2);const Y1=i===1?-y1:y1;
+   const terms=shuffle([x1,Y1,x2,y2,z]);const tot=R6(s1+s2+z);
+   return {html:`<span class="num">${terms.map((v,k)=>k?P_(v):fmt(v)).join(' + ')}</span><br>= (${fmt(x1)} + ${inp('p1','70')}) + (${fmt(x2)} + ${inp('p2','70')}) + ${P_(z)}<br>= ${inp('s1','70')} + ${inp('s2','70')} + ${P_(z)}<br>= ${inp('tt','70')}`,
+    check:r=>near(val(r.querySelector('.p1').value),Y1)&&near(val(r.querySelector('.p2').value),y2)&&near(val(r.querySelector('.s1').value),s1)&&near(val(r.querySelector('.s2').value),s2)&&near(val(r.querySelector('.tt').value),tot),sol:r=>{sv(r,'.p1',Y1);sv(r,'.p2',y2);sv(r,'.s1',s1);sv(r,'.s2',s2);sv(r,'.tt',tot)},bad:r=>{sv(r,'.p1',y2);sv(r,'.p2',Y1);sv(r,'.s1',s1);sv(r,'.s2',s2);sv(r,'.tt',tot)},
+    ex:`(${fmt(x1)} + ${P_(Y1)}) + (${fmt(x2)} + ${P_(y2)}) + ${P_(z)} = ${fmt(s1)} + ${P_(s2)} + ${P_(z)} = ${fmt(tot)} (commutativité et associativité de l'addition).`}}
+  /* produit */
+  const pr=pick([[4,0.25],[25,4],[0.5,2],[125,8],[2.5,4],[0.2,5],[1.25,8],[0.4,2.5]]);let a=pr[0],b=pr[1];if(Math.random()<.5)b=-b;
+  const m=d2(101,999),e=pick([1,-1])*(i===3?-1:1);const M=R6(m*e);
+  const ab=R6(a*b),tot=R6(ab*M);const fs=shuffle([a,M,b]);
+  return {html:`<span class="num">${fs.map(P_).join(' . ')}</span><br>= (${fmt(a)} . ${inp('p1','70')}) . ${P_(M)}<br>= ${inp('s1','70')} . ${P_(M)}<br>= ${inp('tt','80')}`,
+   check:r=>near(val(r.querySelector('.p1').value),b)&&near(val(r.querySelector('.s1').value),ab)&&near(val(r.querySelector('.tt').value),tot),sol:r=>{sv(r,'.p1',b);sv(r,'.s1',ab);sv(r,'.tt',tot)},bad:r=>{sv(r,'.p1',b);sv(r,'.s1',ab);sv(r,'.tt',-tot)},
+   ex:`(${fmt(a)} . ${P_(b)}) . ${P_(M)} = ${fmt(ab)} . ${P_(M)} = ${fmt(tot)} (commutativité et associativité de la multiplication).`}}});
+
+/* Ex 5 : distributivité */
+const DIST=[[101,100,'+',1],[99,100,'−',1],[1.5,1,'+',0.5],[0.9,1,'−',0.1],[10.1,10,'+',0.1],[0.99,1,'−',0.01],[1.1,1,'+',0.1],[98,100,'−',2],[102,100,'+',2],[11,10,'+',1],[9.9,10,'−',0.1]];
+exo({tab:'Distributivité',title:'Décompose puis distribue',n:4,
+ consigne:'Décompose le facteur souligné en une somme ou une différence de deux nombres simples, distribue, puis calcule.',
+ setup(){return {L:shuffle(DIST).slice(0,4)}},
+ gen(i,c){const [y,u,op,w]=c.L[i];const x=Number.isInteger(y)?pick([1.4,8.3,2.7,0.35,6.2,4.5,12.3]):pick([76,291,83,320,64,48,250,36]);const res=R6(x*y);
+  return {html:`<span class="num">${fmt(x)} . <u>${fmt(y)}</u></span><br>= ${fmt(x)} . (${inp('t1','60')} <select class="op"><option>+</option><option>−</option></select> ${inp('t2','60')})<br>= ${inp('q1','70')} <span class="opv">+</span> ${inp('q2','70')}<br>= ${inp('tt','80')}`,
+   init:r=>{const s=r.querySelector('.op');s.onchange=()=>r.querySelector('.opv').textContent=s.value},
+   check:r=>{const t1=val(r.querySelector('.t1').value),t2=val(r.querySelector('.t2').value),sg=r.querySelector('.op').value==='+'?1:-1;
+    return near(R6(t1+sg*t2),y)&&near(val(r.querySelector('.q1').value),R6(x*t1))&&near(val(r.querySelector('.q2').value),R6(x*t2))&&near(val(r.querySelector('.tt').value),res)},sol:r=>{sv(r,'.t1',u);sv(r,'.op',op);sv(r,'.t2',w);sv(r,'.q1',R6(x*u));sv(r,'.q2',R6(x*w));sv(r,'.tt',res)},bad:r=>{sv(r,'.t1',u);sv(r,'.op',op==='+'?'−':'+');sv(r,'.t2',w);sv(r,'.q1',R6(x*u));sv(r,'.q2',R6(x*w));sv(r,'.tt',res)},
+   ex:`${fmt(x)} . ${fmt(y)} = ${fmt(x)} . (${fmt(u)} ${op} ${fmt(w)}) = ${fmt(R6(x*u))} ${op} ${fmt(R6(x*w))} = ${fmt(res)}.`}}});
+
+/* Ex 6 : estimation, plausibilité */
+exo({tab:'Estimer',title:'Estime avant de calculer',n:6,grid:true,
+ consigne:'Sans calculer exactement, arrondis les nombres pour estimer l\'ordre de grandeur, puis choisis le seul résultat plausible.',
+ gen(){const k=rnd(0,2);let a,b,r,h,ea,eb,est;
+  if(k===0){a=R6(pick([20,30,40,50,5,8])+d1(-4,4)/2);b=R6(pick([2,3,4,5,10,6])+d1(-4,4)/4);r=R6(a*b);h=`${fmt(a)} . ${fmt(b)}`;ea=Math.round(a);eb=Math.round(b);est=`${ea} . ${eb} = ${ea*eb}`}
+  else if(k===1){a=R6(rnd(150,950)/10+0.01*rnd(1,9));b=R6(rnd(150,950)/10+0.01*rnd(1,9));r=R6(a+b);h=`${fmt(a)} + ${fmt(b)}`;ea=Math.round(a/10)*10;eb=Math.round(b/10)*10;est=`${ea} + ${eb} = ${ea+eb}`}
+  else{b=pick([4,5,2,8]);a=R6(b*(rnd(110,980)/10));r=R6(a/b);h=`${fmt(a)} : ${b}`;ea=Math.round(a/10)*10;est=`≈ ${ea} : ${b} ≈ ${fmt(Math.round(ea/b))}`}
+  const opts=shuffle([r,R6(r*10),R6(r/10),R6(r+ (k===1?100:r/2))]);
+  return {html:`<span class="num">${h}</span> ≈ ? <select><option value="">—</option>${opts.map(o=>`<option value="${o}">${fmt(o)}</option>`).join('')}</select>`,
+   check:x=>near(+x.querySelector('select').value,r)&&x.querySelector('select').value!=='',sol:x=>{x.querySelector('select').value=String(r)},bad:x=>{x.querySelector('select').value=String(R6(r*10))},ex:`Estimation : ${est}. Le seul résultat proche est ${fmt(r)}.`}}});
+
+/* Ex 7 : problèmes */
+exo({tab:'Problèmes',title:'Associe le bon calcul à chaque énoncé',n:4,
+ consigne:'Pour chaque énoncé, choisis le calcul qui convient, puis écris la réponse au problème (en €).',
+ setup(){let A,B;do{A=rnd(125,300)*2/100;B=rnd(100,240)/100}while(A-2*B<=0||A/2-B<=0);
+  const C=[`2 . ${fmt(A)} + ${fmt(B)}`,`${fmt(A)} : 2 − ${fmt(B)}`,`2 . ${fmt(A)} + 2 . ${fmt(B)}`,`${fmt(A)} − 2 . ${fmt(B)}`];
+  const V=[R6(2*A+B),R6(A/2-B),R6(2*A+2*B),R6(A-2*B)];
+  const E=[`Emy achète 2 kg de cerises à ${fmt(A)} € le kg et un melon à ${fmt(B)} €. Combien paie-t-elle ?`,
+   `Kristina partage équitablement entre ses deux fils les ${fmt(A)} € qu'elle possède. L'un achète un croissant à ${fmt(B)} €. Que lui reste-t-il ?`,
+   `Romain achète 2 magazines à ${fmt(A)} € pièce et 2 journaux à ${fmt(B)} € pièce. Combien paie-t-il ?`,
+   `Ibrahim a ${fmt(A)} €. Il achète deux boissons à ${fmt(B)} € pièce. Combien lui reste-t-il ?`];
+  return {C,V,E,ord:shuffle([0,1,2,3]),optOrd:shuffle([0,1,2,3])}},
+ gen(i,c){const j=c.ord[i];
+  return {html:`${c.E[j]}<br>Calcul : <select><option value="">—</option>${c.optOrd.map(k=>`<option value="${k}">${c.C[k]}</option>`).join('')}</select> &nbsp; Réponse : ${inp('','80')} €`,
+   check:r=>+r.querySelector('select').value===j&&r.querySelector('select').value!==''&&near(val(r.querySelector('input').value),c.V[j]),sol:r=>{sv(r,'select',j);sv(r,'input',c.V[j])},bad:r=>{sv(r,'select',(j+1)%4);sv(r,'input',c.V[j])},
+   ex:`${c.C[j]} = ${c.V[j].toFixed(2).replace('.',',')} €.`}}});
+
+buildPage({title:'Opposés, inverses et calculs — exercices supplémentaires',h1:'🧮 Opposés, inverses et calculs avec les décimaux (S1)',
+ mem:`deux nombres <b>opposés</b> : même distance à 0, signes contraires, leur somme vaut 0 · deux nombres <b>inverses</b> : même signe, leur produit vaut 1 (l'inverse de 2 est ${F(1,2)}, 0 n'a pas d'inverse) · pour soustraire un nombre, on ajoute son opposé · produit/quotient : même signe → positif, signes contraires → négatif · on peut changer l'ordre et regrouper les termes d'une somme ou les facteurs d'un produit · distributivité : a . (b + c) = a . b + a . c · on ne divise jamais par 0.`});
+
+</script>
+</body>
+</html>
