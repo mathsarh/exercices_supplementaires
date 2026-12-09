@@ -1467,6 +1467,26 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       }
     ];
 
+    // ---- Vrai ou faux sans répétition dans une session ----
+    // Tant que la page n'est pas rechargée, une affirmation déjà proposée
+    // ne revient pas avant que toutes les autres aient été vues. Et jamais
+    // deux fois la même affirmation dans une même série.
+    const trueFalseDejaVus = new Set();
+    function choisirTrueFalseSansRepetition(nombre) {
+      const tous = trueFalseTemplates.map((_, i) => i);
+      let dispo = tous.filter((i) => !trueFalseDejaVus.has(i));
+      let choix = shuffle(dispo).slice(0, nombre);
+      if (choix.length < nombre) {
+        // Toutes les affirmations ont été vues : on recommence un tour,
+        // en complétant avec des affirmations absentes de cette série.
+        trueFalseDejaVus.clear();
+        const complement = shuffle(tous.filter((i) => !choix.includes(i))).slice(0, nombre - choix.length);
+        choix = choix.concat(complement);
+      }
+      choix.forEach((i) => trueFalseDejaVus.add(i));
+      return choix.map((i) => trueFalseTemplates[i]());
+    }
+
     function buildTrueFalsePool(targetSize) {
       const pool = [];
       let templateIndex = 0;
@@ -1578,7 +1598,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
 
     function renderTrueFalseTasks() {
       trueFalseContainer.replaceChildren();
-      shuffle(TRUEFALSE_POOL).slice(0, 5).forEach((item, index) => {
+      choisirTrueFalseSansRepetition(5).forEach((item, index) => {
         trueFalseContainer.appendChild(buildTrueFalseTask(item, index));
       });
     }

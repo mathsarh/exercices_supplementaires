@@ -736,9 +736,52 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       };
     }
 
+    // Les comparaisons sont maintenant GÉNÉRÉES au hasard, niveau par niveau
+    // (la banque fixe ne contenait que 9 exercices de niveau 1 : une série de
+    // 10 redonnait toujours les mêmes). Une même comparaison n'apparaît
+    // qu'une fois par session (tant que la page n'est pas rechargée).
+    const comparaisonsDejaVues = new Set();
+    const genererComparaison = {
+      1: () => {
+        const n = randInt(1, 60) * (Math.random() < 0.5 ? -1 : 1);
+        if (Math.random() < 0.08) return { left: 0, right: 0, level: 1, skill: "Égalité" };
+        return Math.random() < 0.5 ? { left: n, right: 0, level: 1, skill: "Comparer à zéro" } : { left: 0, right: n, level: 1, skill: "Comparer à zéro" };
+      },
+      2: () => {
+        // un négatif et un positif ; souvent un négatif « plus grand en chiffres » (piège)
+        const neg = -randInt(1, Math.random() < 0.5 ? 9 : 120);
+        const pos = randInt(1, Math.random() < 0.5 ? 9 : 60);
+        return Math.random() < 0.5 ? { left: neg, right: pos, level: 2, skill: "Signes différents" } : { left: pos, right: neg, level: 2, skill: "Signes différents" };
+      },
+      3: () => {
+        const r = Math.random();
+        if (r < 0.12) { const v = randInt(1, 40) * (Math.random() < 0.6 ? -1 : 1); return { left: v, right: v, level: 3, skill: "Égalité" }; }
+        if (r < 0.27) { let a = randInt(1, 60), b = randInt(1, 60); if (a === b) b += 1; return { left: a, right: b, level: 3, skill: "Deux positifs" }; }
+        // deux négatifs, avec des pièges : -9 / -90, -21 / -19, -101 / -110…
+        const forme = randInt(0, 2);
+        let a, b;
+        if (forme === 0) { a = -randInt(2, 9); b = a * 10; }
+        else if (forme === 1) { a = -randInt(10, 80); b = a + (Math.random() < 0.5 ? -1 : 1) * randInt(1, 5); }
+        else { a = -randInt(1, 30); b = -randInt(1, 30); if (a === b) b -= 1; }
+        return Math.random() < 0.5 ? { left: a, right: b, level: 3, skill: "Deux négatifs" } : { left: b, right: a, level: 3, skill: "Deux négatifs" };
+      }
+    };
     function selectRandomExercises(count, level) {
-      const pool = level === "all" ? exerciseBank : exerciseBank.filter((exercise) => exercise.level === Number(level));
-      return shuffle(pool).slice(0, count).map(toSessionExercise);
+      const niveaux = level === "all" ? shuffle([1, 1, 2, 2, 2, 3, 3, 3, 3, 3]) : Array(count).fill(Number(level));
+      const serie = [];
+      const cles = new Set();
+      niveaux.slice(0, count).forEach((niv) => {
+        let ex, cle, essais = 0;
+        do {
+          ex = genererComparaison[niv]();
+          cle = ex.left + "|" + ex.right;
+          essais += 1;
+        } while ((cles.has(cle) || comparaisonsDejaVues.has(cle)) && essais < 200);
+        cles.add(cle);
+        comparaisonsDejaVues.add(cle);
+        serie.push(ex);
+      });
+      return serie.map(toSessionExercise);
     }
 
     function setFeedback(card, feedbackClass) {
