@@ -289,7 +289,8 @@
         animation-iteration-count: 1 !important;
       }
     }
-  </style>
+  .astuce-regroupement{display:inline-block;margin-top:.35rem;color:#1d3557;font-weight:600;background:#e8f1f5;border-left:3px solid #457b9d;padding:.35rem .6rem;border-radius:6px;line-height:1.5}
+</style>
 <style id="charte-commune">
 /* ===== Charte commune des exercices en ligne (ARH) =====
    Bleu foncé #1d3557 · bleu #457b9d · bleu clair #a8dadc · fond #f1f4f8
@@ -452,13 +453,25 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
     function termesDe(expr) {
       return (String(expr).match(/-?\d+/g) || []).map(Number);
     }
-    function demarcheValide(termes, groupes, sommes, resultat) {
+    // Regroupement « astucieux » : on compte les sommes partielles qui donnent
+    // un nombre rond (multiple de 10, y compris 0). Si l'élève en obtient
+    // moins que le corrigé, sa réponse est acceptée mais on lui montre le
+    // regroupement plus malin (voir finalizeCard).
+    let regroupementMoinsAstucieux = false;
+    const nbRonds = (sommes) => sommes.filter((v) => v % 10 === 0).length;
+    function demarcheValide(termes, groupes, sommes, resultat, sommesCorrige) {
+      regroupementMoinsAstucieux = false;
       const valeurs = groupes.flat();
       if (valeurs.some((v) => Number.isNaN(v)) || sommes.some((v) => Number.isNaN(v))) return false;
       if (!sameSet(valeurs, termes)) return false;
       const sommesOk = groupes.every((groupe, i) => sommes[i] === groupe.reduce((a, b) => a + b, 0));
       const total = termes.reduce((a, b) => a + b, 0);
-      return sommesOk && resultat === total;
+      const ok = sommesOk && resultat === total;
+      if (ok && sommesCorrige) {
+        const sommesEleve = sommes.filter((_, i) => groupes[i].length > 1);
+        regroupementMoinsAstucieux = nbRonds(sommesEleve) < nbRonds(sommesCorrige);
+      }
+      return ok;
     }
 
     // Toutes les permutations d'un tableau d'indices (utilisé pour accepter les groupes
@@ -834,6 +847,15 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           card.classList.add("is-correct");
           feedback.className = "feedback correct";
           feedback.textContent = "Bonne réponse !";
+          if (regroupementMoinsAstucieux && correction && correction.innerHTML) {
+            // Réponse juste, mais un regroupement donnant plus de nombres ronds existait.
+            const ligne = correction.innerHTML.split("<br>")[0].replace(/<strong>.*?<\/strong>/, "").replace(/^\s*=\s*/, "");
+            const astuce = document.createElement("span");
+            astuce.className = "astuce-regroupement";
+            astuce.innerHTML = "<br>💡 Ton calcul est juste. Astuce : en regroupant autrement, on obtient des nombres ronds, plus faciles à additionner : " + ligne;
+            feedback.appendChild(astuce);
+            regroupementMoinsAstucieux = false;
+          }
           announce("Bonne réponse.");
           return;
         }
@@ -920,7 +942,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           termesDe(config.expr),
           [[config.g1a, config.g1b], [config.g2fixed, v(b1)], [v(b2), v(b3)]],
           [v(s1), v(s2), v(s3)],
-          v(finalInput)
+          v(finalInput),
+          [config.s1, config.s2, config.s3]
         );
       });
       validateBtn.addEventListener("click", validate);
@@ -979,7 +1002,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           termesDe(config.expr),
           [[config.num1, v(c1)], [config.num3, v(c2)], [config.single]],
           [v(d1), v(d2), config.single],
-          v(finalInput)
+          v(finalInput),
+          [config.s1, config.s2]
         );
       });
       validateBtn.addEventListener("click", validate);
@@ -1045,7 +1069,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           termesDe(config.expr),
           groupBlanks.map((pair) => [v(pair[0]), v(pair[1])]),
           sumBlanks.map(v),
-          v(finalInput)
+          v(finalInput),
+          config.s
         );
       });
       validateBtn.addEventListener("click", validate);
@@ -1117,7 +1142,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
           termesDe(config.expr),
           groupBlanks.map((pair) => [v(pair[0]), v(pair[1])]).concat([[v(singleInput1)]]),
           sumBlanks.map(v).concat([v(singleInput2)]),
-          v(finalInput)
+          v(finalInput),
+          config.s
         );
       });
       validateBtn.addEventListener("click", validate);
