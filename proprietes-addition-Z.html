@@ -430,7 +430,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
     // appareils (tablettes/Chromebook) tout en renvoyant une value vide, ce qui fait
     // échouer la vérification silencieusement.
     function parseEntry(raw) {
-      const cleaned = String(raw ?? "").replace(/[()\s]/g, "");
+      const cleaned = String(raw ?? "").replace(/[\u2212\u2013\u2014]/g, "-").replace(/[()\[\]\s]/g, "").replace(/^\+/, "");
       return cleaned === "" ? NaN : Number(cleaned);
     }
 
@@ -440,6 +440,25 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const sa = [...a].sort(numeric);
       const sb = [...b].sort(numeric);
       return sa.every((v, i) => v === sb[i]);
+    }
+
+    // ---- Vérification d'une démarche de regroupement ----
+    // Toute démarche CORRECTE est acceptée, pas seulement celle du corrigé :
+    // - chaque terme de l'expression est utilisé exactement une fois dans les groupes ;
+    // - chaque somme partielle est bien la somme de son groupe ;
+    // - le résultat final est la somme de tous les termes.
+    // Les groupes peuvent être écrits dans n'importe quel ordre, et les nombres
+    // dans n'importe quel ordre à l'intérieur d'un groupe.
+    function termesDe(expr) {
+      return (String(expr).match(/-?\d+/g) || []).map(Number);
+    }
+    function demarcheValide(termes, groupes, sommes, resultat) {
+      const valeurs = groupes.flat();
+      if (valeurs.some((v) => Number.isNaN(v)) || sommes.some((v) => Number.isNaN(v))) return false;
+      if (!sameSet(valeurs, termes)) return false;
+      const sommesOk = groupes.every((groupe, i) => sommes[i] === groupe.reduce((a, b) => a + b, 0));
+      const total = termes.reduce((a, b) => a + b, 0);
+      return sommesOk && resultat === total;
     }
 
     // Toutes les permutations d'un tableau d'indices (utilisé pour accepter les groupes
@@ -896,10 +915,13 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const resolvedRef = { done: false };
       const allInputs = [b1, b2, b3, s1, s2, s3, finalInput];
       const validate = finalizeCard(card, resolvedRef, allInputs, feedback, validateBtn, correction, () => {
-        const group3Ok = sameSet([parseEntry(b2.value), parseEntry(b3.value)], config.g3set);
-        return parseEntry(b1.value) === config.g2blank && group3Ok &&
-          parseEntry(s1.value) === config.s1 && parseEntry(s2.value) === config.s2 && parseEntry(s3.value) === config.s3 &&
-          parseEntry(finalInput.value) === config.final;
+        const v = (el) => parseEntry(el.value);
+        return demarcheValide(
+          termesDe(config.expr),
+          [[config.g1a, config.g1b], [config.g2fixed, v(b1)], [v(b2), v(b3)]],
+          [v(s1), v(s2), v(s3)],
+          v(finalInput)
+        );
       });
       validateBtn.addEventListener("click", validate);
       container.appendChild(card);
@@ -952,9 +974,13 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const resolvedRef = { done: false };
       const allInputs = [c1, c2, d1, d2, finalInput];
       const validate = finalizeCard(card, resolvedRef, allInputs, feedback, validateBtn, correction, () => {
-        return parseEntry(c1.value) === config.blank1 && parseEntry(c2.value) === config.blank2 &&
-          parseEntry(d1.value) === config.s1 && parseEntry(d2.value) === config.s2 &&
-          parseEntry(finalInput.value) === config.final;
+        const v = (el) => parseEntry(el.value);
+        return demarcheValide(
+          termesDe(config.expr),
+          [[config.num1, v(c1)], [config.num3, v(c2)], [config.single]],
+          [v(d1), v(d2), config.single],
+          v(finalInput)
+        );
       });
       validateBtn.addEventListener("click", validate);
       container.appendChild(card);
@@ -1013,19 +1039,14 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const resolvedRef = { done: false };
       const allInputs = [...groupBlanks.flat(), ...sumBlanks, finalInput];
       const validate = finalizeCard(card, resolvedRef, allInputs, feedback, validateBtn, correction, () => {
-        // L'élève peut légitimement écrire les groupes dans n'importe quel ordre
-        // (l'ordre des parenthèses n'a pas d'importance) : on accepte donc toute
-        // permutation tant que chaque groupe garde sa propre somme partielle.
-        const n = groupBlanks.length;
-        const perms = permutations(Array.from({ length: n }, (_, i) => i));
-        const matchesSomePermutation = perms.some((perm) => {
-          const groupsOk = groupBlanks.every((pair, i) =>
-            sameSet([parseEntry(pair[0].value), parseEntry(pair[1].value)], config.pairs[perm[i]])
-          );
-          const sumsOk = sumBlanks.every((b, i) => parseEntry(b.value) === config.s[perm[i]]);
-          return groupsOk && sumsOk;
-        });
-        return matchesSomePermutation && parseEntry(finalInput.value) === config.final;
+        // Tout regroupement correct est accepté (pas seulement celui du corrigé).
+        const v = (el) => parseEntry(el.value);
+        return demarcheValide(
+          termesDe(config.expr),
+          groupBlanks.map((pair) => [v(pair[0]), v(pair[1])]),
+          sumBlanks.map(v),
+          v(finalInput)
+        );
       });
       validateBtn.addEventListener("click", validate);
       container.appendChild(card);
@@ -1089,17 +1110,15 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const resolvedRef = { done: false };
       const allInputs = [...groupBlanks.flat(), singleInput1, ...sumBlanks, singleInput2, finalInput];
       const validate = finalizeCard(card, resolvedRef, allInputs, feedback, validateBtn, correction, () => {
-        const n = groupBlanks.length;
-        const perms = permutations(Array.from({ length: n }, (_, i) => i));
-        const matchesSomePermutation = perms.some((perm) => {
-          const groupsOk = groupBlanks.every((pair, i) =>
-            sameSet([parseEntry(pair[0].value), parseEntry(pair[1].value)], config.pairs[perm[i]])
-          );
-          const sumsOk = sumBlanks.every((b, i) => parseEntry(b.value) === config.s[perm[i]]);
-          return groupsOk && sumsOk;
-        });
-        const singleOk = parseEntry(singleInput1.value) === config.single && parseEntry(singleInput2.value) === config.single;
-        return matchesSomePermutation && singleOk && parseEntry(finalInput.value) === config.final;
+        // Tout regroupement correct est accepté ; le terme isolé peut être
+        // n'importe quel terme, à condition d'être recopié à la ligne suivante.
+        const v = (el) => parseEntry(el.value);
+        return demarcheValide(
+          termesDe(config.expr),
+          groupBlanks.map((pair) => [v(pair[0]), v(pair[1])]).concat([[v(singleInput1)]]),
+          sumBlanks.map(v).concat([v(singleInput2)]),
+          v(finalInput)
+        );
       });
       validateBtn.addEventListener("click", validate);
       container.appendChild(card);
