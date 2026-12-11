@@ -639,7 +639,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       <div class="sum-row">
         <span class="number-value expr-text"></span>
         <div class="fill-row">
-          <input type="text" inputmode="numeric" class="fill-input answer-input" aria-label="Ta réponse">
+          <input type="text" inputmode="text" class="fill-input answer-input" aria-label="Ta réponse">
         </div>
       </div>
       <div class="card-actions">
@@ -1161,7 +1161,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
         cellEl.className = "chain-cell";
         const input = document.createElement("input");
         input.type = "text";
-        input.inputMode = "numeric";
+        input.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
         input.setAttribute("aria-label", `Résultat de l'étape ${index + 1}`);
         input.dataset.answer = String(results[index]);
         cellEl.appendChild(input);

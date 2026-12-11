@@ -435,7 +435,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
   function makeBlankInput(ariaLabel) {
     const input = document.createElement("input");
     input.className = "blank-input";
-    input.type = "number";
+    input.type = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
+    input.inputMode = "text";
     input.setAttribute("aria-label", ariaLabel);
     return input;
   }

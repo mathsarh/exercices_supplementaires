@@ -479,7 +479,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       const input = document.createElement("input");
       input.className = "blank-input";
       input.type = "text";
-      input.inputMode = "numeric";
+      input.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
       input.setAttribute("aria-label", ariaLabel);
       return input;
     }
@@ -645,7 +645,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       label1.textContent = "On se retrouve au point";
       const pointInput = document.createElement("input");
       pointInput.type = "text";
-      pointInput.inputMode = "numeric";
+      pointInput.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
       pointInput.className = "numeric-input";
       pointInput.setAttribute("aria-label", "Point atteint");
       row.appendChild(label1);
@@ -659,7 +659,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       label2.textContent = "3 + (-3) =";
       const resultInput = document.createElement("input");
       resultInput.type = "text";
-      resultInput.inputMode = "numeric";
+      resultInput.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
       resultInput.className = "numeric-input";
       resultInput.setAttribute("aria-label", "Résultat de 3 + (-3)");
       row2.appendChild(label2);

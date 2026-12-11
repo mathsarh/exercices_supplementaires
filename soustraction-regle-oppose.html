@@ -734,7 +734,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       step2Actions.className = "fill-row";
       const step2Input = document.createElement("input");
       step2Input.type = "text";
-      step2Input.inputMode = "numeric";
+      step2Input.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
       step2Input.className = "fill-input";
       step2Input.setAttribute("aria-label", "Résultat final");
       const step2Btn = document.createElement("button");
@@ -937,7 +937,7 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
       row.className = "fill-row";
       const input = document.createElement("input");
       input.type = "text";
-      input.inputMode = "numeric";
+      input.inputMode = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
       input.className = "fill-input";
       input.setAttribute("aria-label", "Ta réponse");
       const btn = document.createElement("button");

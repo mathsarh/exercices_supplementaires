@@ -573,7 +573,8 @@ code,kbd,samp,pre{font-family:"Courier New",monospace}
         resultLabel.textContent = "Résultat final :";
 
         const resultInput = document.createElement("input");
-        resultInput.type = "number";
+        resultInput.type = "text"; // clavier complet : le pavé numérique de l'iPad n'a pas de signe « − »
+        resultInput.inputMode = "text";
         resultInput.className = "answer-input result-input";
         resultInput.placeholder = "Ta réponse (nombre entier)...";
 
