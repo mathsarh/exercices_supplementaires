@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Positions de deux cercles – exercices</title>
+<meta name="claude:search" content="Corrigés animés des exercices sur les positions relatives de deux cercles (2e secondaire) : on clique sur une question, la figure s'anime à l'échelle et une droite graduée compare la distance des centres à la somme et à la différence des rayons. Indice puis correction à faire apparaître, tableau final à compléter.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10162b);--ink:light-dark(#17203d,#e8ecf8);--mut:light-dark(#5a6380,#a3acc8);--c1:light-dark(#1f4bd8,#86a2ff);--c2:light-dark(#e8590c,#ffa066);--pt:light-dark(#c2255c,#ff7aa8);--zi:light-dark(#ece4ff,#2c2553);--zs:light-dark(#dcf3e5,#173a2a);--ze:light-dark(#eceff5,#252c44);--line:light-dark(#d5d9e6,#2f3858);--card:light-dark(#f5f7fc,#161e38);--hd:#1b2f86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700}h2{font-size:clamp(23px,3.4vw,30px);font-weight:600}h3{font-size:19px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:34px 0}
+button{font:600 16px Lexend,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c1)}button:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+button.go{background:var(--hd);border-color:var(--hd);color:#fff}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--ink)}
+.c1{stroke:var(--c1)}.c2{stroke:var(--c2)}.f1{fill:var(--c1)}.f2{fill:var(--c2)}.fp{fill:var(--pt)}
+.cmp{font:600 19px Lexend,sans-serif;display:grid;gap:6px}.cmp .s{display:inline-block;min-width:1.6em;text-align:center;color:var(--pt);font-size:23px}
+.box{border:2.5px solid var(--ink);padding:2px 8px;border-radius:4px;display:inline-block}
+.m{font-family:Lexend,sans-serif;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ex{border-top:2px solid var(--line)}
+.ex:nth-of-type(even){background:var(--card)}
+.tag{display:inline-block;background:var(--hd);color:#fff;font:700 15px Lexend,sans-serif;padding:4px 10px;border-radius:8px;margin-bottom:8px}
+.en{max-width:75ch;font-size:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.stage .nl{border-top:2px solid var(--line);padding:6px 6px 2px;background:var(--card)}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.items button{font-size:15px}
+.q{font:600 19px Lexend,sans-serif;margin:0 0 10px}
+.rv{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:18px}
+.hint{background:var(--zi)}.sol{background:var(--zs)}
+.rv b{font-family:Lexend,sans-serif}
+.data{font-size:17px;margin-bottom:10px;color:var(--mut)}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+
+<style>header{background:var(--hd);color:#fff;padding:26px 0 22px}header p{margin:0;max-width:66ch;color:#dfe5ff;font-size:18px}header a{color:#fff;font-weight:700}</style>
+<header><div class="wrap">
+<h1>Positions de deux cercles : exercices animés</h1>
+<p>Exercices 6.2.1 à 6.2.4 du cours (p. 44-45). Clique sur une question : la figure se construit à l'échelle. Essaie de trouver seul, puis ouvre l'<b>indice</b>, et enfin la <b>correction</b>. Pour revoir la théorie : <a href="Positions_relatives_de_deux_cercles.html">l'animation des six positions</a>.</p>
+</div></header>
+
+<style>.rule{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:14px 0;font-size:17px}.rule b{font-family:Lexend,sans-serif}</style>
+<div class="wrap rule"><b>Rappel :</b><span>1. Je calcule la somme et la différence positive des rayons.</span><span>2. Je compare la distance des centres à ces deux nombres.</span><span>3. Je conclus et je justifie avec &lt;, = ou &gt;.</span></div>
+
+<div id="exs"></div>
+
+<style>
+.t4{width:100%;border-collapse:collapse;font-size:17px;margin-top:16px}
+.t4 th{background:#6b6f78;color:#fff;font:600 15px Lexend,sans-serif;padding:8px;text-align:center}
+.t4 td{border:1.5px solid var(--line);padding:8px;text-align:center}
+.t4 td.r{font-weight:700}
+.t4 tr.sel td{background:var(--zi)}
+.t4 .h{color:transparent;background:repeating-linear-gradient(90deg,var(--mut) 0 4px,transparent 4px 9px) center 70%/70% 2px no-repeat}
+.t4 button{font-size:14px;min-height:40px;padding:4px 10px}
+</style>
+<section class="ex" id="e4"><div class="wrap">
+<span class="tag">6.2.4</span>
+<p class="en">Soient deux cercles <span class="m">𝒞₁(O₁ ; r₁)</span> et <span class="m">𝒞₂(O₂ ; r₂)</span>. COMPLÈTE le tableau.</p>
+<div class="grid">
+<div class="stage"><div id="s4"></div><div class="nl" id="n4"></div></div>
+<div><p class="q" id="q4">Clique sur « Animer » dans une ligne du tableau.</p><div id="r4"></div></div>
+</div>
+<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="go" id="all4">Tout corriger</button><button id="none4">Tout cacher</button></div>
+<div class="scroll"><table class="t4 stack" id="t4"><thead><tr><th>r₁</th><th>r₂</th><th>Différence positive des rayons</th><th>|O₁O₂|</th><th>Somme des rayons r₁ + r₂</th><th>Position des cercles</th><th></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<script>const W=800,H=440;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CASES={
+ ext:{nom:'extérieurs',alt:'disjoints extérieurement',pts:0},
+ te:{nom:'tangents extérieurement',pts:1},
+ sec:{nom:'sécants',pts:2},
+ ti:{nom:'tangents intérieurement',pts:1},
+ int:{nom:'intérieurs',alt:'disjoints intérieurement',pts:0},
+ conc:{nom:'concentriques',pts:0}
+};
+const full=c=>CASES[c].nom+(CASES[c].alt?` (ou ${CASES[c].alt})`:'');
+const ORDER=['ext','te','sec','ti','int','conc'];
+function classify(d,r1,r2){
+ const e=1e-6,s=r1+r2,df=Math.abs(r1-r2);
+ if(d<e)return 'conc';
+ if(Math.abs(d-s)<e)return 'te';
+ if(d>s)return 'ext';
+ if(Math.abs(d-df)<e)return 'ti';
+ if(d<df)return 'int';
+ return 'sec';
+}
+/* o: r1,r2,d,n1,n2 (centres),k1,k2 (noms des cercles),l1,l2 (noms des rayons),dl (nom distance),scale,ox,radii,mini */
+function scene(o){
+ const r1=o.r1,r2=o.r2,d=o.d;
+ let s=o.scale,ox=o.ox;
+ if(!s){const span=Math.max(r1,d+r2)+r1;s=Math.min((W-80)/span,(H-(o.mini?40:90))/(2*Math.max(r1,r2)));ox=(W-span*s)/2+r1*s}
+ const cy=o.mini?H/2:(H-44)/2,R1=r1*s,R2=r2*s,x2=ox+d*s,c=classify(d,r1,r2);
+ let g='';
+ g+=`<circle cx="${ox}" cy="${cy}" r="${R1}" class="c1" fill="var(--c1)" fill-opacity=".07" stroke-width="${o.mini?6:3.5}"/>`;
+ g+=`<circle cx="${x2}" cy="${cy}" r="${R2}" class="c2" fill="var(--c2)" fill-opacity=".09" stroke-width="${o.mini?6:3.5}"/>`;
+ if(!o.mini){
+  const a=Math.SQRT1_2;
+  g+=`<text x="${ox-R1*a-8}" y="${cy-R1*a-8}" text-anchor="end" class="f1" style="fill:var(--c1)" font-size="24" font-weight="700">${o.k1}</text>`;
+  g+=`<text x="${x2+R2*a+8}" y="${cy-R2*a-8}" style="fill:var(--c2)" font-size="24" font-weight="700">${o.k2}</text>`;
+ }
+ if(o.radii&&!o.mini&&d>1e-6){
+  const out=(c==='ext'||c==='te'||c==='sec');
+  let a1,b1,a2,b2;
+  if(out){a1=ox;b1=ox+R1;a2=x2;b2=x2-R2}
+  else{const big=r1>=r2;if(big){a1=ox;b1=ox+R1;a2=x2;b2=x2+R2}else{a1=ox;b1=ox-R1;a2=x2;b2=x2-R2}}
+  g+=`<line x1="${a1}" y1="${cy}" x2="${b1}" y2="${cy}" class="c1" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+  g+=`<line x1="${a2}" y1="${cy+9}" x2="${b2}" y2="${cy+9}" class="c2" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+  g+=`<text x="${(a1+b1)/2}" y="${out?cy-12:cy-38}" text-anchor="middle" font-size="19" font-weight="700" style="fill:var(--c1)">${o.l1}${o.sym?'':' = '+fmt(r1)}</text>`;
+  g+=`<text x="${(a2+b2)/2}" y="${cy+34}" text-anchor="middle" font-size="19" font-weight="700" style="fill:var(--c2)">${o.l2}${o.sym?'':' = '+fmt(r2)}</text>`;
+ }
+ const P=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="${o.mini?11:7}" class="fp"/>`+(o.mini?'':`<text x="${x+10}" y="${y-10}" font-size="20" font-weight="700" style="fill:var(--pt)">${n}</text>`);
+ if(c==='sec'){const a=(d*d+r1*r1-r2*r2)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a));g+=P(ox+a*s,cy-h*s,'I')+P(ox+a*s,cy+h*s,'J')}
+ if(c==='te')g+=P(ox+R1,cy-0.001,'T');
+ if(c==='ti'){const x=r1>=r2?ox+R1:ox-R1;g+=P(x,cy,'T')}
+ const dot=(x,n,anc,dx)=>`<circle cx="${x}" cy="${cy}" r="${o.mini?9:5}" style="fill:var(--ink)"/>`+(o.mini?'':`<text x="${x+dx}" y="${cy-12}" text-anchor="${anc}" font-size="21" font-weight="700">${n}</text>`);
+ if(d<1e-6)g+=dot(ox,`${o.n1} = ${o.n2}`,'middle',0);
+ else{g+=dot(ox,o.n1,'end',-6)+dot(x2,o.n2,'start',6)}
+ if(!o.mini&&d>1e-6){
+  const y=cy+Math.max(R1,R2)+24;
+  g+=`<g style="stroke:var(--ink)" stroke-width="2"><line x1="${ox}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${ox}" y1="${y-7}" x2="${ox}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/><line x1="${ox}" y1="${cy}" x2="${ox}" y2="${y}" stroke-dasharray="3 5" opacity=".5"/><line x1="${x2}" y1="${cy}" x2="${x2}" y2="${y}" stroke-dasharray="3 5" opacity=".5"/></g>`;
+  g+=`<text x="${(ox+x2)/2}" y="${y+22}" text-anchor="middle" font-size="19" font-weight="700">${o.dl}${o.sym?'':' = '+fmt(d)}</text>`;
+ }
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Deux cercles ${CASES[c].nom}">${g}</svg>`;
+}
+/* droite graduée : o: r1,r2,d,max,dl,sl,dfl */
+function nline(o){
+ const L=800,Hh=124,x=v=>40+Math.min(v,o.max)/o.max*720,s=o.r1+o.r2,df=Math.abs(o.r1-o.r2);
+ let g='';
+ const z=(a,b,f,t)=>{const w=x(b)-x(a);g+=`<rect x="${x(a)}" y="40" width="${w}" height="26" style="fill:var(${f})"/>`;if(w>80)g+=`<text x="${(x(a)+x(b))/2}" y="58" text-anchor="middle" font-size="15" font-weight="700">${t}</text>`};
+ if(df>0)z(0,df,'--zi','intérieurs');z(df,s,'--zs','sécants');z(s,o.max,'--ze','extérieurs');
+ g+=`<line x1="40" y1="66" x2="768" y2="66" style="stroke:var(--ink)" stroke-width="2"/><path d="M768 60 L780 66 L768 72Z" style="fill:var(--ink)"/>`;
+ const tick=(v,lab,name,ny,anc)=>{g+=`<line x1="${x(v)}" y1="36" x2="${x(v)}" y2="72" style="stroke:var(--ink)" stroke-width="3"/><circle cx="${x(v)}" cy="66" r="5" class="fp"/><text x="${x(v)}" y="88" text-anchor="${anc}" font-size="15" font-weight="700">${lab}</text><text x="${x(v)}" y="${ny}" text-anchor="${anc}" font-size="13" style="fill:var(--mut)">${name}</text>`};
+ tick(0,'0','concentriques',106,'start');
+ if(df>0)tick(df,`${o.dfl}${o.sym?'':' = '+fmt(df)}`,'tangents intérieurement',121,df/o.max<.12?'start':'middle');
+ tick(s,`${o.sl}${o.sym?'':' = '+fmt(s)}`,'tangents extérieurement',106,'middle');
+ const cx=x(o.d);
+ g+=`<path d="M${cx-9} 22 L${cx+9} 22 L${cx} 36Z" style="fill:var(--ink)"/><text x="${Math.min(Math.max(cx,70),730)}" y="16" text-anchor="middle" font-size="16" font-weight="700">${o.dl}${o.sym?'':' = '+fmt(o.d)}${o.d>o.max?' →':''}</text>`;
+ return `<svg viewBox="0 0 ${L} ${Hh}" role="img" aria-label="Droite graduée des distances">${g}</svg>`;
+}
+const sign=(a,b)=>Math.abs(a-b)<1e-6?'=':a<b?'&lt;':'&gt;';
+function compare(d,r1,r2,dl,sl,dfl){
+ const s=r1+r2,df=Math.abs(r1-r2);
+ return `<div class="cmp"><div><span class="m">${dl} = ${fmt(d)}</span> <span class="s">${sign(d,s)}</span> <span class="m">${sl} = ${fmt(s)}</span></div><div><span class="m">${dl} = ${fmt(d)}</span> <span class="s">${sign(d,df)}</span> <span class="m">${dfl} = ${fmt(df)}</span></div></div>`;
+}
+function tween(from,to,ms,on,tok){return new Promise(res=>{if(RM||ms<=0){on(to);res();return}const t0=performance.now();function f(t){if(tok&&tok.stop){res();return}let k=Math.min(1,(t-t0)/ms);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;on(from+(to-from)*k);k<1?requestAnimationFrame(f):res()}requestAnimationFrame(f)})}
+
+{
+const $=id=>document.getElementById(id);
+function frame(r1,r2,dmax){const span=Math.max(r1,dmax+r2)+r1,s=Math.min((W-80)/span,(H-90)/(2*Math.max(r1,r2)));return{scale:s,ox:(W-span*s)/2+r1*s}}
+const EX=[
+{id:'6.2.1',en:"Soient 2 cercles <span class=m>𝒞₁(X ; 3)</span> et <span class=m>𝒞₂(Y ; 2)</span>. L'unité de mesure est le cm. DESSINE ces 2 cercles et précise leur position si :",
+ r1:3,r2:2,N:{n1:'X',n2:'Y',k1:'𝒞₁',k2:'𝒞₂',l1:'r₁',l2:'r₂',dl:'|XY|',sl:'r₁ + r₂',dfl:'r₁ − r₂'},max:6,
+ data:"Rayons : r₁ = 3 cm et r₂ = 2 cm.",
+ items:[
+ {lab:'a) |XY| = 0',ds:[0],q:'a) En cm, |XY| = 0',h:"Que veut dire une distance nulle entre les deux centres X et Y ?",s:"|XY| = 0, donc X = Y : les deux cercles ont le même centre.<br>Les cercles sont <b>concentriques</b>."},
+ {lab:'b) |XY| = 0,5',ds:[0.5],q:'b) En cm, |XY| = 0,5',h:"r₁ + r₂ = 3 + 2 = 5 cm et r₁ − r₂ = 3 − 2 = 1 cm. Où se place 0,5 par rapport à 1 et à 5 ?",s:"|XY| = 0,5 &lt; r₁ − r₂ = 1 : le petit cercle est entièrement dans le grand, sans le toucher.<br>Les cercles sont <b>intérieurs</b> (ou <b>disjoints intérieurement</b>)."},
+ {lab:'c) |XY| = 1',ds:[1],q:'c) En cm, |XY| = 1',h:"r₁ − r₂ = 3 − 2 = 1 cm. Compare |XY| à ce nombre.",s:"|XY| = 1 = r₁ − r₂ : le petit cercle touche le grand de l'intérieur, en un seul point.<br>Les cercles sont <b>tangents intérieurement</b>."},
+ {lab:'d) |XY| = 2',ds:[2],q:'d) En cm, |XY| = 2',h:"r₁ − r₂ = 1 cm et r₁ + r₂ = 5 cm. Où se place 2 ?",s:"r₁ − r₂ &lt; |XY| &lt; r₁ + r₂ car 1 &lt; 2 &lt; 5 : les cercles se coupent en deux points.<br>Les cercles sont <b>sécants</b>."}]},
+{id:'6.2.2',en:"Soient deux cercles <span class=m>𝒞₁(A ; x)</span> et <span class=m>𝒞₂(B ; y)</span>. L'unité de mesure est le cm. EXPRIME |AB| en fonction de la mesure des rayons pour que les cercles 𝒞₁ et 𝒞₂ soient :",
+ r1:3,r2:1.5,N:{n1:'A',n2:'B',k1:'𝒞₁',k2:'𝒞₂',l1:'x',l2:'y',dl:'|AB|',sl:'x + y',dfl:'|x − y|',sym:true},max:7,
+ data:"On ne sait pas quel rayon est le plus grand : la différence positive des rayons s'écrit avec la valeur absolue <b>|x − y|</b>. On travaille uniquement avec les lettres x et y.",
+ items:[
+ {lab:'1. Tangents int.',ds:[1.5],q:'1. Tangents intérieurement',h:"Regarde les deux bâtonnets : |AB| + le petit rayon = le grand rayon. Donc |AB| est la différence positive des rayons.",s:"<b>|AB| = |x − y|</b>"},
+ {lab:'2. Intérieurs',ds:[0.7],q:'2. Intérieurs (ou disjoints intérieurement)',h:"Le centre B est plus proche de A que dans le cas « tangents intérieurement ».",s:"<b>|AB| &lt; |x − y|</b><br><span style=\"font-size:16px\">(avec |AB| ≠ 0, sinon les cercles sont concentriques)</span>"},
+ {lab:'3. Concentriques',ds:[0],q:'3. Concentriques',h:"Les deux cercles ont le même centre.",s:"<b>|AB| = 0</b> (A = B)"},
+ {lab:'4. Tangents ext.',ds:[4.5],q:'4. Tangents extérieurement',h:"Les deux rayons, mis bout à bout, remplissent exactement [AB].",s:"<b>|AB| = x + y</b>"},
+ {lab:'5. Sécants',ds:[3],q:'5. Sécants',h:"|AB| est coincé entre deux nombres : lesquels ?",s:"<b>|x − y| &lt; |AB| &lt; x + y</b>"},
+ {lab:'6. Extérieurs',ds:[6],q:'6. Extérieurs (ou disjoints extérieurement)',h:"Il reste un trou entre les deux rayons.",s:"<b>|AB| &gt; x + y</b>"}]},
+{id:'6.2.3',en:"Soient 2 cercles <span class=m>𝒞₁(X ; 2)</span> et <span class=m>𝒞₂(Y ; 1)</span>. L'unité de mesure est le cm.<br>a) DÉTERMINE |XY| en cm pour que les deux cercles soient tangents extérieurement, puis extérieurs.<br>b) ÉCRIS, en cm, un encadrement de |XY| pour que les 2 cercles soient sécants.",
+ r1:2,r2:1,N:{n1:'X',n2:'Y',k1:'𝒞₁',k2:'𝒞₂',l1:'r₁',l2:'r₂',dl:'|XY|',sl:'r₁ + r₂',dfl:'r₁ − r₂'},max:6,
+ data:"Rayons : r₁ = 2 cm et r₂ = 1 cm, donc r₁ + r₂ = 3 cm et r₁ − r₂ = 1 cm.",
+ items:[
+ {lab:'a) Tangents ext.',ds:[3],q:'a) Tangents extérieurement',h:"Une seule valeur convient : les rayons se touchent bout à bout.",s:"|XY| = r₁ + r₂ = 2 + 1, donc <b>|XY| = 3 cm</b>."},
+ {lab:'a) Extérieurs',ds:[3.6,5,4],q:'a) Extérieurs (ou disjoints extérieurement)',h:"Regarde l'animation : Y s'éloigne. Toutes ces distances conviennent-elles ?",s:"Il faut |XY| &gt; r₁ + r₂, donc <b>|XY| &gt; 3 cm</b>.<br><span style=\"font-size:16px\">Il y a une infinité de réponses : 3,5 cm, 4 cm, 10 cm…</span>"},
+ {lab:'b) Sécants',ds:[1.15,2.85,2],q:'b) Sécants (encadrement)',h:"Regarde l'animation : entre quelles valeurs de |XY| a-t-on deux points d'intersection ?",s:"r₁ − r₂ &lt; |XY| &lt; r₁ + r₂, donc <b>1 cm &lt; |XY| &lt; 3 cm</b>.<br><span style=\"font-size:16px\">Pour 1 cm et 3 cm, les cercles sont tangents : ces valeurs sont exclues (signe &lt;, pas ≤).</span>"}]}
+];
+$('exs').innerHTML=EX.map((e,i)=>`<section class="ex"><div class="wrap"><span class="tag">${e.id}</span><p class="en">${e.en}</p><div class="grid"><div class="stage"><div id="s${i}"></div><div class="nl" id="n${i}"></div></div><div><div class="data">${e.data}</div><div class="items" id="it${i}">${e.items.map((t,j)=>`<button data-j="${j}">${t.lab}</button>`).join('')}</div><p class="q" id="q${i}">Choisis une question.</p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button id="bh${i}">💡 Indice</button><button class="go" id="bs${i}">✔ Correction</button></div><div id="h${i}"></div><div id="c${i}"></div></div></div></div></section>`).join('');
+EX.forEach((e,i)=>{
+ const F=frame(e.r1,e.r2,e.max-0.5);let d=e.max-0.5,cur=null,tok={stop:true};
+ const draw=()=>{$('s'+i).innerHTML=scene({...e.N,r1:e.r1,r2:e.r2,d,scale:F.scale,ox:F.ox,radii:true});$('n'+i).innerHTML=nline({r1:e.r1,r2:e.r2,d,max:e.max,dl:e.N.dl,sl:e.N.sl,dfl:e.N.dfl,sym:e.N.sym})};
+ draw();
+ $('it'+i).addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;cur=e.items[+b.dataset.j];
+  for(const x of $('it'+i).children)x.classList.toggle('on',x===b);
+  $('q'+i).textContent=cur.q;$('h'+i).innerHTML='';$('c'+i).innerHTML='';
+  tok.stop=true;const t=tok={stop:false};
+  for(const v of cur.ds){await tween(d,v,1400,x=>{d=x;draw()},t);if(t.stop)return;d=v;draw();if(cur.ds.length>1)await sleep(500)}});
+ $('bh'+i).addEventListener('click',()=>{if(cur)$('h'+i).innerHTML=`<div class="rv hint">${cur.h}</div>`});
+ $('bs'+i).addEventListener('click',()=>{if(cur)$('c'+i).innerHTML=`<div class="rv sol">${cur.s}</div>`});
+});
+
+/* 6.2.4 */
+const T=[[2,5,10],[9,8,17],[7,11,15],[12,5,7],[11,6,4]];
+const sol=([a,b,d])=>{const s=a+b,df=Math.abs(a-b),c=classify(d,a,b),dn=a>=b?'r₁ − r₂':'r₂ − r₁';
+ const j={ext:`${d} &gt; ${s}, donc |O₁O₂| &gt; r₁ + r₂`,te:`${d} = ${s}, donc |O₁O₂| = r₁ + r₂`,sec:`${df} &lt; ${d} &lt; ${s}, donc ${dn} &lt; |O₁O₂| &lt; r₁ + r₂`,ti:`${d} = ${df}, donc |O₁O₂| = ${dn}`,int:`${d} &lt; ${df}, donc |O₁O₂| &lt; ${dn}`,conc:''}[c];
+ return{s,df,c,dn,j}};
+const shown=new Set();
+function rows(){$('t4').tBodies[0].innerHTML=T.map((r,k)=>{const o=sol(r),h=shown.has(k)?'':' h';return `<tr data-k="${k}"><td class="r">${r[0]}</td><td class="r">${r[1]}</td><td class="${h}">${o.df}</td><td class="r">${r[2]}</td><td class="${h}">${o.s}</td><td class="${h}">${full(o.c)}</td><td><button data-a="${k}">▶ Animer</button> <button data-c="${k}">✔</button></td></tr>`}).join('')}
+rows();
+let tok4={stop:true},sel=-1;
+async function anim(k){
+ sel=k;for(const tr of $('t4').tBodies[0].rows)tr.classList.toggle('sel',+tr.dataset.k===k);
+ const [a,b,d]=T[k],o=sol(T[k]),d0=d+0.6*(a+b),F=frame(a,b,d0),N={n1:'O₁',n2:'O₂',k1:'𝒞₁',k2:'𝒞₂',l1:'r₁',l2:'r₂',dl:'|O₁O₂|',sl:'r₁ + r₂',dfl:o.dn};
+ $('q4').textContent=`Ligne ${k+1} : r₁ = ${a}, r₂ = ${b}, |O₁O₂| = ${d}`;
+ $('r4').innerHTML=`<div class="rv hint">Différence positive : ${o.dn} = ${Math.max(a,b)} − ${Math.min(a,b)} = ${o.df}<br>Somme : r₁ + r₂ = ${a} + ${b} = ${o.s}</div><div class="rv sol" id="sol4" style="display:${shown.has(k)?'block':'none'}">${o.j}.<br>Les cercles sont <b>${full(o.c)}</b>.</div>`;
+ tok4.stop=true;const t=tok4={stop:false};let x=d0;
+ const dr=()=>{$('s4').innerHTML=scene({...N,r1:a,r2:b,d:x,scale:F.scale,ox:F.ox,radii:true});$('n4').innerHTML=nline({r1:a,r2:b,d:x,max:Math.max(o.s,d)+0.5*(a+b),dl:N.dl,sl:N.sl,dfl:N.dfl})};
+ dr();await tween(d0,d,1800,v=>{x=v;dr()},t);if(!t.stop){x=d;dr()}
+}
+$('t4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a)anim(+b.dataset.a);
+ if(b.dataset.c){const k=+b.dataset.c;shown.add(k);rows();if(sel===k){const s=$('sol4');if(s)s.style.display='block'}anim(k)}});
+$('all4').addEventListener('click',()=>{T.forEach((_,k)=>shown.add(k));rows();const s=$('sol4');if(s)s.style.display='block'});
+$('none4').addEventListener('click',()=>{shown.clear();rows();const s=$('sol4');if(s)s.style.display='none'});
+anim(0);
+}
+</script>
+</body></html>
