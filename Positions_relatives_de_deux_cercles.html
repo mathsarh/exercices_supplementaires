@@ -248,15 +248,27 @@ function steps(){
 let tok={stop:true};
 async function goTo(i,t){const S=steps()[i];await tween(st.d,S.d,1500,v=>{st.d=v;render()},t);if(t.stop)return;st.d=S.d;render();$('cap').innerHTML=S.t(S.d)}
 $('chips').innerHTML=ORDER.map((c,i)=>`<button data-c="${c}" data-i="${i}">${CASES[c].nom}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tok.stop=true;tok={stop:false};goTo(+b.dataset.i,tok)});
-$('play').addEventListener('click',async()=>{tok.stop=true;const t=tok={stop:false};
- st.d=steps()[0].d+1>9?9:steps()[0].d+1;render();$('cap').innerHTML="C'est parti : on rapproche le centre O' du centre O…";await sleep(900);
- for(let i=0;i<6;i++){if(t.stop)return;await goTo(i,t);if(t.stop)return;await sleep(RM?6000:4200)}
- if(!t.stop)$('cap').innerHTML="<b>Résumé :</b> plus |OO'| diminue, plus les cercles se rapprochent : extérieurs (disjoints ext.) → tangents ext. → sécants → tangents int. → intérieurs (disjoints int.) → concentriques. Tout se lit sur la droite graduée.";});
-$('stop').addEventListener('click',()=>{tok.stop=true});
-$('sd').addEventListener('input',e=>{tok.stop=true;st.d=+e.target.value;render();$('cap').innerHTML='Déplace le curseur et observe la droite graduée en dessous.'});
-$('sr').addEventListener('input',e=>{tok.stop=true;st.r=+e.target.value;if(st.rp>st.r-0.5)st.rp=st.r-0.5;render()});
-$('srp').addEventListener('input',e=>{tok.stop=true;st.rp=Math.min(+e.target.value,st.r-0.5);render()});
+let pos=-1,paused=false;
+const lab=()=>{$('stop').textContent=paused?'▶ Reprendre':'⏸ Pause';$('stop').classList.toggle('on',paused)};
+function stopAuto(){tok.stop=true;pos=-1;paused=false;lab()}
+const RES="<b>Résumé :</b> plus |OO'| diminue, plus les cercles se rapprochent : extérieurs (disjoints ext.) → tangents ext. → sécants → tangents int. → intérieurs (disjoints int.) → concentriques. Tout se lit sur la droite graduée.";
+async function run(from){
+ tok.stop=true;const t=tok={stop:false};paused=false;lab();
+ if(from===0){pos=0;st.d=Math.min(9,steps()[0].d+1);render();$('cap').innerHTML="C'est parti : on rapproche le centre O' du centre O…";await sleep(900);if(t.stop)return}
+ for(let i=from;i<6;i++){pos=i;await goTo(i,t);if(t.stop)return;pos=i+0.5;await sleep(RM?6000:4200);if(t.stop)return}
+ pos=-1;$('cap').innerHTML=RES;lab();
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopAuto();tok={stop:false};goTo(+b.dataset.i,tok)});
+$('play').addEventListener('click',()=>run(0));
+$('stop').addEventListener('click',()=>{
+ if(pos<0)return;
+ if(!paused){tok.stop=true;paused=true;lab();$('cap').insertAdjacentHTML('beforeend',' <i style="color:var(--mut)">(en pause)</i>');return}
+ const from=Math.ceil(pos);if(from>=6){stopAuto();$('cap').innerHTML=RES;return}
+ run(from);
+});
+$('sd').addEventListener('input',e=>{stopAuto();st.d=+e.target.value;render();$('cap').innerHTML='Déplace le curseur et observe la droite graduée en dessous.'});
+$('sr').addEventListener('input',e=>{stopAuto();st.r=+e.target.value;if(st.rp>st.r-0.5)st.rp=st.r-0.5;render()});
+$('srp').addEventListener('input',e=>{stopAuto();st.rp=Math.min(+e.target.value,st.r-0.5);render()});
 $('rad').addEventListener('change',e=>{st.radii=e.target.checked;render()});
 render();
 
