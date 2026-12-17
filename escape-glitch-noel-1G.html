@@ -735,13 +735,7 @@ function reveal(n){n=+n;
   if(c.combo){const cm=c.combo.filter(u=>S.used.includes(u));S.msg+=` · 🗑 Défaussez ${cm.map(u=>`<b>${u} · ${D_(u).t}</b>`).join(' et ')} : ces cartes ont servi.`;S.dis=cm}
   if(c.k==='fragment'){const lr=S.rev.filter(x=>D_(x).leurre&&D_(x).z===c.z&&!S.used.includes(x));lr.forEach(x=>S.used.push(x));if(lr.length){S.dis=(S.dis||[]).concat(lr);S.msg+=` · 🗑 Défaussez le leurre ${lr.map(x=>`<b>${x} · ${D_(x).t}</b>`).join(', ')} : il ne servait à rien !`}}
   save();tune(c.k==='fragment'?[523,659,784,1046]:[660,880]);openCard(n);return true}
- if(c&&c.k==='fragment'){lockedFrag(n,c);return false}
  penalty(n);return false}
-/* Bon numéro de fragment trouvé trop tôt (ex. le calcul du Glacier) : pas de pénalité, on explique quoi faire. */
-function lockedFrag(n,c){const g=(c.req||[]).map(C).find(x=>x&&x.k==='gardien');beep(520,.15);
- const txt=g&&has(g.n)?`Bien vu, <b>${n}</b> est un bon numéro ! Mais ce fragment est gardé par <b>${g.t}</b>. Ouvrez sa carte (<b>${g.n}</b>), terminez ses épreuves, puis tapez <b>${n}</b> à sa dernière question.`:`Bien vu, <b>${n}</b> est un bon numéro ! Mais ce fragment est gardé par un gardien que vous n'avez pas encore rencontré. Notez ce nombre et continuez à explorer : il vous servira.`;
- modal.innerHTML=`<div class="modal"><div class="glass pen" style="border-color:#39f29a"><div class="penimg">${BIT()}</div><div><span class="nm" style="--pc:#39f29a">PAS ENCORE !</span><h2 class="t">Carte ${n} : verrouillée</h2><p>${txt} <i>Pas de pénalité.</i></p><button class="bt grn" id="pok">COMPRIS</button></div></div></div>`;
- $('pok').onclick=()=>{modal.innerHTML='';drawHud()}}
 function penalty(n){S.pen+=60;S.errors++;save();const vis=S.rev.filter(x=>!S.used.includes(x)&&D_(x).k==='objet'),pr=vis.flatMap(r=>D_(r).col==='red'?vis.filter(b=>D_(b).col==='blue'&&r+b===n).map(b=>[r,b]):[])[0];glitchFx();beep(140,.4,'sawtooth');
  modal.innerHTML=`<div class="modal"><div class="glass pen"><div class="penimg">${pic('error','')}</div><div><span class="nm" style="--pc:#ff3b5c">CARTE PIÈGE</span><h2 class="t">Carte ${n} : raté !</h2><p>${pr?`<b>${pr[0]} · ${D_(pr[0]).t}</b> et <b>${pr[1]} · ${D_(pr[1]).t}</b> ne vont pas ensemble. Méfiez-vous : certains objets sont des <b>leurres</b> !`:`Cette carte n'existe pas… ou vous n'avez pas encore ce qu'il faut pour la révéler.`} ERR0R vous vole <b>1 minute</b>.</p><button class="bt red" id="pok">COMPRIS</button></div></div></div>`;
  $('pok').onclick=()=>{modal.innerHTML='';if(S.open!=null&&C(S.open).steps&&!S.sol.includes(S.open))renderCard(S.open);else drawHud()};drawHud()}
